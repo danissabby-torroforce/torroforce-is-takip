@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Work Log</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -43,7 +48,9 @@
   .head h1{font-family:'Oswald',sans-serif; font-weight:600; font-size:30px; letter-spacing:.3px; margin:0 0 4px; position:relative; display:inline-block;}
   .head h1::after{content:''; position:absolute; left:0; bottom:-6px; width:38px; height:4px; border-radius:3px; background:var(--amber);}
   .head p{margin:10px 0 0; color:var(--ink-soft); font-size:15px;}
-  .head-tag{font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:var(--navy-ink); background:var(--navy); border:1px solid var(--navy); border-radius:999px; padding:10px 20px; box-shadow:var(--shadow-md); letter-spacing:.3px;}
+  .head-tag{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--navy-ink); background:var(--navy); border:1px solid var(--navy); border-radius:14px; padding:7px 18px; box-shadow:var(--shadow-md); letter-spacing:.3px; display:flex; flex-direction:column; align-items:center; line-height:1.35; text-align:center;}
+  .head-tag .tag-date{font-size:14.5px;}
+  .head-tag .tag-day{font-size:11px; font-weight:600; opacity:.82; text-transform:uppercase; letter-spacing:.6px;}
   .sync-status{font-size:11px; color:var(--ink-faint); white-space:nowrap;}
   .sync-status.saving{color:var(--accent-fg);}
   .sync-status.error{color:var(--danger);}
@@ -205,7 +212,9 @@
     .head-actions{gap:6px; flex:none;}
     .head h1{font-size:22px;}
     .head p{font-size:14px;}
-    .head-tag{font-size:11px; padding:6px 10px; letter-spacing:0; white-space:nowrap; flex:none;}
+    .head-tag{padding:5px 12px; letter-spacing:0; flex:none;}
+    .head-tag .tag-date{font-size:11px; white-space:nowrap;}
+    .head-tag .tag-day{font-size:9px;}
     .btn-ghost#refreshBtn{font-size:11px; padding:6px 9px; flex:none;}
     .refresh-label{display:none;}
     .sync-status:not(:empty){font-size:9px; max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -296,6 +305,8 @@
 
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
 </style>
+</head>
+<body>
 
 <div class="app">
   <h2 class="sr-only">Daily work log app with free-text entry, diacritic-independent search, and calendar view</h2>
@@ -391,10 +402,24 @@ function toISODate(d){
 }
 function normalizeDateStr(v){
   if(v === null || v === undefined || v === '') return '';
-  if(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  if(typeof v === 'string'){
+    // Sheets'ten duz "YYYY-MM-DD" metni olarak gelmis olabilir, ya da
+    // (hucre Tarih olarak bicimlenmisse) "YYYY-MM-DDT00:00:00.000Z" gibi
+    // bir ISO zaman damgasi olarak. Her iki durumda da bastaki Y-A-G
+    // kismi gercek tarihtir - once onu dogrudan yakalamaya calis.
+    const m = v.match(/^(\d{4}-\d{2}-\d{2})/);
+    if(m) return m[1];
+  }
   const d = new Date(v);
   if(isNaN(d)) return String(v);
-  return toISODate(d);
+  // new Date(v)'den sonra tarayicinin YEREL saatine gore okumak (getFullYear/
+  // getMonth/getDate) tehlikeli: Sheets'ten gelen Date nesneleri genelde
+  // gece yarisi UTC damgali geliyor ve tarayicinin saat dilimine gore bu
+  // günü bir öncekine kaydırabilir. UTC bilesenlerini okumak bu riski ortadan kaldirir.
+  const y = d.getUTCFullYear();
+  const mo = String(d.getUTCMonth()+1).padStart(2,'0');
+  const da = String(d.getUTCDate()).padStart(2,'0');
+  return `${y}-${mo}-${da}`;
 }
 function fmtDate(iso){
   if(!iso) return "";
@@ -452,7 +477,8 @@ async function loadAllData(){
   setSyncStatus('saving', 'Loading...');
   const data = await apiGet();
   if(!data){
-    entries = [];
+    // Baglanti basarisiz oldu diye elimizdeki (daha once yuklenmis) kayitlari
+    // silmeyelim - aksi halde gecici bir ag hatasinda ekran tamamen bosalir.
     setSyncStatus('error', 'Could not connect to Sheets');
     return;
   }
@@ -472,7 +498,7 @@ async function loadAllData(){
   });
   if(fixups.length > 0){
     console.warn('Fixed', fixups.length, 'entr' + (fixups.length === 1 ? 'y' : 'ies') + ' with missing/duplicate id');
-    fixups.forEach(e => apiSaveEntry(e));
+    apiBulkSaveEntries(fixups);
   }
 
   setSyncStatus('ok', 'Up to date');
@@ -481,6 +507,7 @@ async function loadAllData(){
 
 function apiSaveEntry(entry){ return apiPost({ action:'saveEntry', entry }); }
 function apiDeleteEntry(id){ return apiPost({ action:'deleteEntry', id }); }
+function apiBulkSaveEntries(list){ return apiPost({ action:'bulkSaveEntries', entries: list }); }
 
 // ============================================================
 // Yerel (API'siz) Turkce tarih ifadesi algilama
@@ -951,24 +978,35 @@ window.handleParseInput = async function(evt){
   const box = document.getElementById('inputPreview');
   box.innerHTML = `<div style="font-size:12px; color:var(--ink-faint); margin-top:10px;">Saving (${lines.length} ${lines.length === 1 ? "entry" : "entries"})...</div>`;
 
-  const saved = [];
-  for(const line of lines){
-    const entry = { id: newId(), tarih: extractDateOnly(line) || toISODate(new Date()), metin: line };
-    entries.push(entry);
-    saved.push(entry);
-    await apiSaveEntry(entry);
-  }
+  const saved = lines.map(line => ({ id: newId(), tarih: extractDateOnly(line) || toISODate(new Date()), metin: line }));
+  saved.forEach(e => entries.push(e));
+  // Satir sayisi kadar ayri saveEntry istegi atmak yerine tek bir bulkSaveEntries
+  // istegi: hem daha hizli (tek HTTP round-trip) hem de hepsi birlikte basarili/
+  // basarisiz olur - yarisi kaydedip yarisi kaybolmaz.
+  const result = await apiBulkSaveEntries(saved);
+  const ok = !!result && result.status === 'ok';
 
   saveBtn.disabled = false;
   saveBtn.textContent = saveBtnLabel;
 
   document.getElementById('mainInput').value = '';
-  box.innerHTML = `
-    <div class="saved-confirm">
-      <div class="saved-confirm-head">✓ ${saved.length} ${saved.length === 1 ? "entry" : "entries"} added</div>
-      ${saved.map(e => `<div class="saved-confirm-row"><span class="rdate">${fmtDate(e.tarih)} <span style="color:var(--accent-fg); font-weight:600;">${dowNameEn(e.tarih)}</span></span><span>${escapeHtml(e.metin)}</span></div>`).join('')}
-    </div>`;
-  setTimeout(() => { box.innerHTML = ''; }, 6000);
+  if(!ok){
+    // Kaydetme basarisizsa yerel listeden de geri al - kullanici "eklendi"
+    // sanip aslinda Sheets'e hic yazilmamis veriyle yanilmasin.
+    const savedIds = new Set(saved.map(e => e.id));
+    entries = entries.filter(e => !savedIds.has(e.id));
+    box.innerHTML = `
+      <div class="saved-confirm" style="background:var(--danger-bg);">
+        <div class="saved-confirm-head" style="color:var(--danger);">✕ Could not save — check your connection and try again</div>
+      </div>`;
+  }else{
+    box.innerHTML = `
+      <div class="saved-confirm">
+        <div class="saved-confirm-head">✓ ${saved.length} ${saved.length === 1 ? "entry" : "entries"} added</div>
+        ${saved.map(e => `<div class="saved-confirm-row"><span class="rdate">${fmtDate(e.tarih)} <span style="color:var(--accent-fg); font-weight:600;">${dowNameEn(e.tarih)}</span></span><span>${escapeHtml(e.metin)}</span></div>`).join('')}
+      </div>`;
+    setTimeout(() => { box.innerHTML = ''; }, 6000);
+  }
 
   // Mobilde kaydettikten sonra giris kartini tekrar daralt - ekran alani bosuna kaplanmasin
   if(window.matchMedia(MOBILE_QUERY).matches){
@@ -1359,7 +1397,11 @@ function setupSwipeToDelete(containerId){
 }
 
 function updateTodayTag(){
-  document.getElementById('todayTag').textContent = new Date().toLocaleDateString('en-US', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+  const d = new Date();
+  const dateStr = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  const dayStr = DOW_FULL_EN[(d.getDay()+6)%7];
+  document.getElementById('todayTag').innerHTML =
+    `<span class="tag-date">${dateStr}</span><span class="tag-day">${dayStr}</span>`;
 }
 
 function init(){
@@ -1409,3 +1451,5 @@ function init(){
 
 init();
 </script>
+</body>
+</html>
