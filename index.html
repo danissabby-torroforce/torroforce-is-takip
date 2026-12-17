@@ -73,7 +73,6 @@
   .input-card{background:linear-gradient(180deg, var(--amber-bg) 0%, var(--panel) 130px); border:1px solid var(--line); border-top:4px solid var(--amber); border-radius:var(--radius); padding:18px; margin-bottom:16px; box-shadow:var(--shadow-md);}
   .input-card-head{font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; font-weight:700; display:flex; align-items:center; gap:7px;}
   .input-card-head::before{content:'✎'; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:var(--amber-bg); color:var(--amber); font-size:12px; flex:none;}
-  .input-card-toggle-icon{display:none; margin-left:auto; flex:none; font-size:12px; color:var(--ink-faint); transition:transform .18s ease;}
   .input-form{display:flex; flex-direction:column; gap:10px;}
   .input-form textarea{width:100%; min-height:100px; font-family:'Inter',sans-serif; font-size:14.5px; padding:13px 14px; border:1.5px solid var(--line-strong); border-radius:10px; background:var(--bg); color:var(--ink); resize:vertical; line-height:1.65;}
   .input-form textarea:focus{outline:none; border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-bg);}
@@ -107,6 +106,11 @@
   .search-row input[type=date]{font-size:12.5px; padding:8px 9px; border:1px solid var(--line-strong); border-radius:8px; background:var(--bg); color:var(--ink);}
   .search-tips-icon{position:absolute; right:7px; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:50%; border:none; background:var(--line-strong); color:var(--ink-soft); font-size:11px; font-weight:700; font-style:italic; font-family:Georgia,serif; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;}
   .search-tips-icon.active{background:var(--navy); color:#fff;}
+  .search-clear{position:absolute; right:5px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%; border:none; background:none; color:var(--ink-soft); font-size:15px; line-height:1; cursor:pointer; display:none; align-items:center; justify-content:center; padding:0;}
+  .search-clear:hover{background:var(--line); color:var(--ink);}
+  .search-input-wrap.has-text .search-clear{display:flex;}
+  .search-input-wrap.has-text .search-tips-icon{right:34px;}
+  .search-input-wrap.has-text input[type=text]{padding-right:62px;}
   .date-filter-row{display:contents;}
   .date-filter-toggle{display:none;}
   .search-toggles{display:contents;}
@@ -220,20 +224,13 @@
     .sync-status:not(:empty){font-size:9px; max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 
     .input-card{
-      position:sticky; top:0; z-index:20;
       margin:0 -10px 12px; padding:10px 10px 11px;
       border-radius:0 0 14px 14px; border-top:none; border-left:none; border-right:none;
       border-bottom:3px solid var(--amber);
       box-shadow:0 6px 16px rgba(20,20,30,.14);
       background:linear-gradient(180deg, var(--amber-bg) 0%, var(--panel) 90px);
     }
-    .input-card-head{font-size:13px; line-height:1.4; margin-bottom:7px; cursor:pointer;}
-    .input-card-toggle-icon{display:inline-flex;}
-    .input-card.collapsed{padding-bottom:10px; box-shadow:0 2px 8px rgba(20,20,30,.10);}
-    .input-card.collapsed .input-card-head{margin-bottom:0;}
-    .input-card.collapsed .input-card-toggle-icon{transform:rotate(-90deg);}
-    .input-card.collapsed .input-form{display:none;}
-    .input-card.collapsed .input-card-head span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+    .input-card-head{font-size:13px; line-height:1.4; margin-bottom:7px;}
     .input-form{gap:7px;}
     .input-form textarea{font-size:17px; min-height:76px; border-width:1.5px; padding:10px 12px;}
     .input-actions{flex-direction:row; align-items:stretch; gap:7px;}
@@ -245,6 +242,9 @@
     .search-input-wrap{min-width:0; width:100%;}
     .search-row input[type=text]{min-width:0; font-size:16px; padding:12px 38px 12px 13px;}
     .search-tips-icon{width:22px; height:22px; right:9px;}
+    .search-clear{width:34px; height:34px; right:4px; font-size:17px;}
+    .search-input-wrap.has-text .search-tips-icon{right:42px;}
+    .search-input-wrap.has-text input[type=text]{padding-right:72px;}
 
     /* Tarih araligi filtresi mobilde varsayilan gizli - sadece istenirse acilir */
     .search-toggles{display:flex; gap:16px; align-items:center;}
@@ -284,7 +284,7 @@
     .date-badge .db-mon{font-size:10px;}
     .date-badge .db-dow{font-size:8.5px;}
 
-    .search-row input[type=text]{font-size:17px; padding:12px 13px;}
+    .search-row input[type=text]{font-size:17px; padding:12px 38px 12px 13px;}
     .result-count{font-size:13.5px;}
 
     .edit-date-input{width:auto; max-width:150px; font-size:13px; padding:8px 10px;}
@@ -327,7 +327,6 @@
   <div class="input-card" id="inputCard">
     <div class="input-card-head" id="inputCardHead">
       <span>Enter here — each line becomes a separate entry, dates like "tomorrow", "this Friday", "next Tuesday" are detected automatically</span>
-      <span class="input-card-toggle-icon" id="inputCardToggleIcon">▾</span>
     </div>
     <form class="input-form" onsubmit="return handleParseInput(event)">
       <textarea id="mainInput" placeholder="e.g.&#10;Apple hill davud 2 kisi parapet de calisiyor block 1&#10;1067 mississauga beton slab 2 kisi&#10;25 mabelle epoxy icin izzet 3 kisi yarim gun calisdi"></textarea>
@@ -344,6 +343,7 @@
       <div class="search-input-wrap">
         <input type="text" id="searchInput" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder='Search: 25 mabelle  ·  "no work" exact  ·  tony, izzet = or'>
         <button type="button" class="search-tips-icon" id="searchTipsToggle" aria-label="Search tips">i</button>
+        <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
       </div>
       <div class="search-toggles">
         <button type="button" class="link-btn date-filter-toggle" id="dateFilterToggle">Date filter</button>
@@ -1008,11 +1008,6 @@ window.handleParseInput = async function(evt){
     setTimeout(() => { box.innerHTML = ''; }, 6000);
   }
 
-  // Mobilde kaydettikten sonra giris kartini tekrar daralt - ekran alani bosuna kaplanmasin
-  if(window.matchMedia(MOBILE_QUERY).matches){
-    setInputCollapsed(true);
-  }
-
   render();
   return false;
 };
@@ -1204,37 +1199,6 @@ function renderDayPanel(){
 }
 
 // ============================================================
-// Giris karti daralt/genislet (mobilde ekran alanini bosa harcamamak icin)
-// ============================================================
-const MOBILE_QUERY = '(max-width:640px)';
-
-function setInputCollapsed(collapsed){
-  const card = document.getElementById('inputCard');
-  if(!card) return;
-  card.classList.toggle('collapsed', collapsed);
-}
-
-function setupInputCardToggle(){
-  const head = document.getElementById('inputCardHead');
-  if(!head) return;
-  head.addEventListener('click', () => {
-    const card = document.getElementById('inputCard');
-    const willExpand = card.classList.contains('collapsed');
-    setInputCollapsed(!willExpand);
-    if(willExpand){
-      setTimeout(() => {
-        const el = document.getElementById('mainInput');
-        if(el) el.focus();
-      }, 80);
-    }
-  });
-  // Mobilde varsayilan olarak daraltilmis basla - ustte surekli yer kaplamasin
-  if(window.matchMedia(MOBILE_QUERY).matches){
-    setInputCollapsed(true);
-  }
-}
-
-// ============================================================
 // Sesle yazma (Web Speech API)
 // ============================================================
 function setupVoiceButton(btnId, targetId){
@@ -1247,49 +1211,111 @@ function setupVoiceButton(btnId, targetId){
     btn.title = "Voice input is not supported in this browser. You can use your phone keyboard microphone button instead.";
     return;
   }
+  // Android Chrome surekli modda ayni cumleyi tekrar tekrar gonderiyor; orada tek cumlelik oturum + otomatik yeniden baslatma kullan
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const SILENCE_LIMIT_MS = 60000; // bu kadar sure hic ses gelmezse mikrofonu kapat
+  const NEWLINE_CMD = /[\s.,]*(?:yeni\s+sat[ıi]r|alt\s+sat[ıi]r|sat[ıi]r\s+ba[şs][ıi]|new\s+line|next\s+line)[\s.,]*/gi;
+
   const recognition = new SR();
   recognition.lang = 'tr-TR';
-  recognition.continuous = true;
-  recognition.interimResults = false;
-  let listening = false;
+  recognition.continuous = !IS_ANDROID;
+  recognition.interimResults = true; // konusurken yazi aninda gorunsun
+  recognition.maxAlternatives = 1;
+
+  let listening = false;   // kullanici dinlemeyi acik tutmak istiyor mu
+  let base = '';           // bu oturumdan once kutuda olan metin
+  let offset = 0;          // bu indeksten onceki sonuclar zaten base icinde
+  let lastResults = null;
+  let silenceTimer = null;
+  let restartTimer = null;
+
+  function setUi(on){
+    btn.classList.toggle('listening', on);
+    btn.innerHTML = on ? '<span class="dot"></span>Listening, tap to stop' : defaultLabel;
+  }
+  function armSilenceTimer(){
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => { if(listening) stopListening(); }, SILENCE_LIMIT_MS);
+  }
+  function spokenText(){
+    if(!lastResults) return '';
+    const parts = [];
+    for(let i = offset; i < lastResults.length; i++){
+      const t = (lastResults[i][0].transcript || '').trim();
+      if(t) parts.push(t);
+    }
+    // "yeni satir" / "new line" denince alt satira gec -> ayri kayit olur
+    return parts.join(' ').replace(NEWLINE_CMD, '\n').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n');
+  }
+  function paint(){
+    let text = spokenText();
+    if(!text) return;
+    if(!base || /\n$/.test(base)) text = text.replace(/^\n+/, '');
+    const sep = (base && !/[\s\n]$/.test(base) && !text.startsWith('\n')) ? ' ' : '';
+    target.value = base + sep + text;
+    target.scrollTop = target.scrollHeight;
+  }
+  function commit(){
+    base = target.value;
+    offset = 0;
+    lastResults = null;
+  }
+  function startListening(){
+    commit();
+    try{
+      recognition.start();
+    }catch(e){ console.error(e); return; }
+    listening = true;
+    setUi(true);
+    armSilenceTimer();
+  }
+  function stopListening(){
+    listening = false;
+    clearTimeout(silenceTimer);
+    clearTimeout(restartTimer);
+    try{ recognition.stop(); }catch(e){}
+    setUi(false);
+  }
 
   recognition.onresult = (event) => {
-    let text = '';
-    for(let i = event.resultIndex; i < event.results.length; i++){
-      text += event.results[i][0].transcript;
-    }
-    if(!text.trim()) return;
-    const needsSep = target.value && !/[\s\n]$/.test(target.value);
-    target.value += (needsSep ? ' ' : '') + text.trim();
+    lastResults = event.results;
+    armSilenceTimer();
+    paint();
   };
   recognition.onerror = (e) => {
-    listening = false;
-    btn.classList.remove('listening');
-    btn.innerHTML = defaultLabel;
+    // Sessizlik veya kisa kesinti hata degil - onend icinde yeniden baslatilir
+    if(e.error === 'no-speech' || e.error === 'aborted') return;
+    stopListening();
     if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
       alert('Microphone permission denied. You can use your phone keyboard\'s microphone button instead.');
+    }else if(e.error === 'network'){
+      alert('Voice input needs an internet connection. Check your connection and tap Speak again.');
+    }else if(e.error === 'audio-capture'){
+      alert('No microphone found. Check that another app is not using the microphone.');
     }
   };
   recognition.onend = () => {
-    if(listening){
-      try{ recognition.start(); }catch(e){ listening = false; btn.classList.remove('listening'); btn.innerHTML = defaultLabel; }
-    }
+    commit();
+    if(!listening) return;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      if(!listening) return;
+      try{ recognition.start(); }catch(e){ stopListening(); }
+    }, 120);
   };
 
+  // Dinlerken elle duzeltme yapilirsa: ekrandaki metni esas al, sonraki konusma onun ardina eklensin
+  target.addEventListener('input', () => {
+    if(!listening) return;
+    base = target.value;
+    offset = lastResults ? lastResults.length : 0;
+  });
+  // Save'e basilinca veya uygulama arka plana alininca mikrofonu kapat
+  if(target.form) target.form.addEventListener('submit', () => { if(listening) stopListening(); }, true);
+  document.addEventListener('visibilitychange', () => { if(document.hidden && listening) stopListening(); });
+
   btn.addEventListener('click', () => {
-    if(listening){
-      listening = false;
-      try{ recognition.stop(); }catch(e){}
-      btn.classList.remove('listening');
-      btn.innerHTML = defaultLabel;
-    }else{
-      try{
-        recognition.start();
-        listening = true;
-        btn.classList.add('listening');
-        btn.innerHTML = '<span class="dot"></span>Listening, tap to stop';
-      }catch(e){ console.error(e); }
-    }
+    if(listening) stopListening(); else startListening();
   });
 }
 
@@ -1409,12 +1435,19 @@ function init(){
   selectedDay = toISODate(new Date());
 
   setupVoiceButton('mainMicBtn', 'mainInput');
-  setupInputCardToggle();
   setupSwipeToDelete('resultList');
   setupSwipeToDelete('dayPanel');
   setupSwipeToDelete('calendarBody');
 
-  document.getElementById('searchInput').addEventListener('input', renderResults);
+  const searchInputEl = document.getElementById('searchInput');
+  const syncSearchClear = () => searchInputEl.parentElement.classList.toggle('has-text', searchInputEl.value !== '');
+  searchInputEl.addEventListener('input', () => { syncSearchClear(); renderResults(); });
+  document.getElementById('searchClear').addEventListener('click', () => {
+    searchInputEl.value = '';
+    syncSearchClear();
+    renderResults();
+    searchInputEl.focus();
+  });
   document.getElementById('dateFilterToggle').addEventListener('click', () => {
     document.getElementById('dateFilterRow').classList.toggle('expanded');
   });
@@ -1426,6 +1459,7 @@ function init(){
   document.getElementById('filterEnd').addEventListener('change', renderResults);
   document.getElementById('clearFilters').addEventListener('click', () => {
     document.getElementById('searchInput').value = '';
+    syncSearchClear();
     document.getElementById('filterStart').value = '';
     document.getElementById('filterEnd').value = '';
     renderResults();
