@@ -137,7 +137,7 @@
   .doc-progress > div{height:100%; width:0; background:var(--amber); transition:width .2s ease;}
   .doc-actions{display:flex; gap:8px;}
   .doc-actions .btn-primary{flex:1;}
-  .att-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .att-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; width:fit-content; max-width:100%;}
   .att-chip{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--accent-bg); color:var(--accent-fg); text-decoration:none; cursor:pointer;}
   .att-chip:hover{filter:brightness(.96);}
   .week-entry-item .att-chips{margin:0; padding:0 10px 8px;}
@@ -188,6 +188,9 @@
   .swipe-content{display:contents;}
   .edit-fields{display:flex; flex-direction:column; gap:8px; flex:1; min-width:220px;}
   .edit-body-row{display:flex; gap:8px; align-items:stretch;}
+  .edit-top-row{display:flex; gap:8px; align-items:center; justify-content:space-between;}
+  .edit-mic-btn{padding:8px 13px; font-size:12.5px;}
+  .edit-mic-btn.compact{padding:6px 4px; font-size:11px; justify-content:center; gap:4px;}
   .edit-date-input{font-family:'JetBrains Mono',monospace; font-size:12.5px; padding:8px 9px; border:1.5px solid var(--line-strong); border-radius:7px; background:var(--panel); color:var(--ink); flex:none; width:150px;}
   .edit-text-input{flex:1; min-width:0; font-size:14px; padding:8px 10px; border:1.5px solid var(--line-strong); border-radius:7px; background:var(--panel); color:var(--ink); font-family:inherit; line-height:1.5; resize:vertical; overflow:hidden; white-space:pre-wrap; min-height:52px;}
   .edit-text-input:focus, .edit-date-input:focus{outline:none; border-color:var(--amber);}
@@ -196,6 +199,9 @@
   .ractions.edit-actions-col .btn-icon.edit-save{background:var(--amber); color:#fff; border-radius:7px; padding:9px 0; font-weight:700; border:none;}
   .ractions.edit-actions-col .btn-icon:not(.edit-save){color:var(--ink-faint); background:none; border:none; padding:6px 0;}
   .btn-icon.edit-save{color:var(--amber); font-weight:700;}
+  .date-badge.editable{position:relative; cursor:pointer;}
+  .badge-date-input{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; margin:0; font-size:16px; -webkit-appearance:none; appearance:none;}
+  .badge-date-input::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer;}
   .date-badge{display:flex; flex-direction:column; align-items:center; justify-content:center; flex:none; width:52px; padding:6px 2px 7px; background:var(--accent-bg); border-radius:9px; line-height:1.1;}
   .date-badge .db-num{font-family:'Oswald',sans-serif; font-size:19px; font-weight:600; color:var(--accent-fg);}
   .date-badge .db-mon{font-family:'Inter',sans-serif; font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.3px; color:var(--accent-fg); margin-top:1px;}
@@ -648,17 +654,58 @@ function dowNameEn(iso){
 }
 const DOW_SHORT = ["MON","TUE","WED","THU","FRI","SAT","SUN"];
 
-function dateBadgeHtml(iso){
-  if(!iso) return '<div class="date-badge"></div>';
+// Tarih rozeti: uzerine basinca takvim acilir ve kaydin tarihi degistirilir.
+// Rozetin ustunde gorunmez bir <input type="date"> durur; telefonda dokununca
+// cihazin kendi takvimi acilir.
+function dateBadgeHtml(iso, entryId){
+  const picker = entryId
+    ? `<input type="date" class="badge-date-input" data-id="${escapeAttr(entryId)}" value="${escapeAttr(/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso : '')}" aria-label="Change date">`
+    : '';
+  const editable = entryId ? ' editable' : '';
+  if(!iso) return `<div class="date-badge${editable}">${picker}</div>`;
   const d = new Date(iso + 'T00:00:00');
-  if(isNaN(d)) return '<div class="date-badge"></div>';
+  if(isNaN(d)) return `<div class="date-badge${editable}">${picker}</div>`;
   const isToday = iso === toISODate(new Date());
-  return `<div class="date-badge${isToday ? ' is-today' : ''}">
+  return `<div class="date-badge${isToday ? ' is-today' : ''}${editable}" title="${entryId ? 'Tap to change date' : ''}">
     <span class="db-num">${d.getDate()}</span>
     <span class="db-mon">${MONTH_SHORT[d.getMonth()]}</span>
     <span class="db-dow">${DOW_SHORT[(d.getDay()+6)%7]}</span>
+    ${picker}
   </div>`;
 }
+
+// Rozetten tarih degistirme
+window.changeEntryDate = async function(id, newIso){
+  const e = entries.find(x => x.id === id);
+  if(!e || !/^\d{4}-\d{2}-\d{2}$/.test(newIso || '') || newIso === e.tarih) return;
+  const oldIso = e.tarih;
+  e.tarih = newIso;
+  render();
+  const result = await apiSaveEntry(e);
+  if(!result || result.status !== 'ok'){
+    // Kaydedilemediyse eski tarihe geri don - ekranda yanlis tarih kalmasin
+    e.tarih = oldIso;
+    render();
+    setSyncStatus('error', 'Date not changed — check connection');
+    return;
+  }
+  setSyncStatus('ok', 'Moved to ' + fmtDate(newIso) + ' ✓');
+  setTimeout(() => setSyncStatus('', ''), 3000);
+};
+document.addEventListener('change', function(evt){
+  const el = evt.target;
+  if(el && el.classList && el.classList.contains('badge-date-input')){
+    window.changeEntryDate(el.dataset.id, el.value);
+  }
+});
+// Bilgisayarda (fare ile) tiklayinca takvim penceresini ac; telefonda cihaz kendisi acar
+document.addEventListener('click', function(evt){
+  const el = evt.target;
+  if(el && el.classList && el.classList.contains('badge-date-input') && el.showPicker
+     && window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    try{ el.showPicker(); }catch(e){}
+  }
+});
 const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -927,7 +974,10 @@ function entryRowHtml(e, terms){
     return `
       <div class="result-row editing">
         <div class="edit-fields">
-          <input type="date" id="edit-date-${idAttr}" value="${escapeAttr(e.tarih)}" class="edit-date-input">
+          <div class="edit-top-row">
+            <input type="date" id="edit-date-${idAttr}" value="${escapeAttr(e.tarih)}" class="edit-date-input">
+            <button type="button" class="mic-btn edit-mic-btn"><span class="dot"></span>Speak</button>
+          </div>
           <div class="edit-body-row">
             <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(entryText(e))}</textarea>
             <div class="ractions edit-actions-col">
@@ -942,7 +992,7 @@ function entryRowHtml(e, terms){
   return `
     <div class="result-row" data-id="${idAttr}">
       <div class="swipe-content">
-        ${dateBadgeHtml(e.tarih)}
+        ${dateBadgeHtml(e.tarih, e.id)}
         <div class="rtext" data-action="start-edit" data-id="${idAttr}" title="Click to edit">${terms ? highlightText(parts.text, terms) : escapeHtml(parts.text)}${attChipsHtml(parts.atts)}</div>
         <div class="ractions">
           <button class="btn-icon" data-action="start-edit" data-id="${idAttr}" aria-label="Edit">Edit</button>
@@ -1235,6 +1285,7 @@ function weekItemHtml(e){
         <div class="edit-body-row">
           <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(entryText(e))}</textarea>
           <div class="week-edit-actions">
+            <button type="button" class="mic-btn edit-mic-btn compact"><span class="dot"></span>Speak</button>
             <button class="btn-icon edit-save" data-action="save-entry" data-id="${idAttr}" aria-label="Save">Save</button>
             <button class="btn-icon" data-action="cancel-entry" aria-label="Cancel">Cancel</button>
           </div>
@@ -1813,16 +1864,20 @@ function setupDocPanel(){
   });
   document.getElementById('docSave').addEventListener('click', saveDocument);
   window.addEventListener('beforeunload', evt => { if(docBusy){ evt.preventDefault(); evt.returnValue = ''; } });
-  setupVoiceButton('docMicBtn', 'docDesc');
+  setupVoiceButton('docMicBtn', 'docDesc', { singleLine: true });
 }
 
 // ============================================================
 // Sesle yazma (Web Speech API)
 // ============================================================
 let activeVoiceStop = null; // ayni anda tek mikrofon oturumu
-function setupVoiceButton(btnId, targetId){
-  const btn = document.getElementById(btnId);
-  const target = document.getElementById(targetId);
+let activeVoiceTarget = null;
+function setupVoiceButton(btnRef, targetRef, opts){
+  const btn = typeof btnRef === 'string' ? document.getElementById(btnRef) : btnRef;
+  const target = typeof targetRef === 'string' ? document.getElementById(targetRef) : targetRef;
+  const singleLine = !!(opts && opts.singleLine);        // tek satirlik alan: "yeni satir" bosluk olur
+  const listeningLabel = (opts && opts.listeningLabel) || 'Listening, tap to stop';
+  if(!btn || !target) return;
   const defaultLabel = btn.innerHTML;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){
@@ -1850,7 +1905,7 @@ function setupVoiceButton(btnId, targetId){
 
   function setUi(on){
     btn.classList.toggle('listening', on);
-    btn.innerHTML = on ? '<span class="dot"></span>Listening, tap to stop' : defaultLabel;
+    btn.innerHTML = on ? '<span class="dot"></span>' + listeningLabel : defaultLabel;
   }
   function armSilenceTimer(){
     clearTimeout(silenceTimer);
@@ -1867,12 +1922,16 @@ function setupVoiceButton(btnId, targetId){
     return parts.join(' ').replace(NEWLINE_CMD, '\n').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n');
   }
   function paint(){
+    if(!document.contains(target)){ stopListening(); return; } // kutu kapandiysa mikrofonu kapat
     let text = spokenText();
+    if(!text) return;
+    if(singleLine) text = text.replace(/\n+/g, ' ').trim();
     if(!text) return;
     if(!base || /\n$/.test(base)) text = text.replace(/^\n+/, '');
     const sep = (base && !/[\s\n]$/.test(base) && !text.startsWith('\n')) ? ' ' : '';
     target.value = base + sep + text;
     target.scrollTop = target.scrollHeight;
+    if(target.classList.contains('edit-text-input')) autoGrowTextarea(target);
   }
   function commit(){
     base = target.value;
@@ -1882,6 +1941,7 @@ function setupVoiceButton(btnId, targetId){
   function startListening(){
     if(activeVoiceStop && activeVoiceStop !== stopListening) activeVoiceStop();
     activeVoiceStop = stopListening;
+    activeVoiceTarget = target;
     commit();
     try{
       recognition.start();
@@ -1918,6 +1978,7 @@ function setupVoiceButton(btnId, targetId){
   recognition.onend = () => {
     commit();
     if(!listening) return;
+    if(!document.contains(target)){ stopListening(); return; }
     clearTimeout(restartTimer);
     restartTimer = setTimeout(() => {
       if(!listening) return;
@@ -1934,6 +1995,8 @@ function setupVoiceButton(btnId, targetId){
   // Save'e basilinca veya uygulama arka plana alininca mikrofonu kapat
   if(target.form) target.form.addEventListener('submit', () => { if(listening) stopListening(); }, true);
   document.addEventListener('visibilitychange', () => { if(document.hidden && listening) stopListening(); });
+  // Yazi kutusundayken klavyeden sonra tekrar konusulabilsin diye buton odagi kutudan almasin
+  btn.addEventListener('mousedown', evt => evt.preventDefault());
 
   btn.addEventListener('click', () => {
     if(listening) stopListening(); else startListening();
@@ -1951,6 +2014,32 @@ function render(){
     const el = document.getElementById('edit-text-' + editingEntryId);
     if(el) autoGrowTextarea(el);
   }
+  bindEditVoiceButtons();
+}
+
+// Duzenleme kutularindaki Speak dugmeleri: kutu her cizimde yeniden olustugu icin
+// dugmeyi o an ekranda olan kutuya bagla; kutusu kapanmis bir mikrofon acik kalmasin.
+// Kutu render() disinda yeniden cizildiyse (gun secimi, arama) dugme ilk basista baglanir
+document.addEventListener('click', function(evt){
+  const btn = evt.target.closest && evt.target.closest('.edit-mic-btn');
+  if(btn && !btn.dataset.voiceBound){
+    bindEditVoiceButtons();
+    if(btn.dataset.voiceBound) btn.click();
+  }
+});
+function bindEditVoiceButtons(){
+  if(activeVoiceStop && activeVoiceTarget && !document.contains(activeVoiceTarget)){
+    activeVoiceStop();
+    activeVoiceTarget = null;
+  }
+  document.querySelectorAll('.edit-mic-btn').forEach(btn => {
+    if(btn.dataset.voiceBound) return;
+    const box = btn.closest('.result-row.editing, .week-entry-item.editing');
+    const ta = box && box.querySelector('.edit-text-input');
+    if(!ta) return;
+    btn.dataset.voiceBound = '1';
+    setupVoiceButton(btn, ta, { singleLine: true, listeningLabel: 'Stop' });
+  });
 }
 
 // ============================================================
