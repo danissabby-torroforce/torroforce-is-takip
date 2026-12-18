@@ -98,6 +98,44 @@
   }
   .preview-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:10px;}
 
+  /* --- Evrak (foto / video / PDF) --- */
+  .doc-btn{font-family:'Inter',sans-serif; font-size:11px; font-weight:600; padding:5px 10px; border-radius:999px; border:1px solid var(--line-strong); background:var(--panel); color:var(--ink-soft); cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:5px;}
+  .doc-btn:hover{border-color:var(--ink-faint);}
+  .doc-btn.active{background:var(--navy); border-color:var(--navy); color:var(--navy-ink);}
+  .doc-panel{display:none; margin-top:12px; padding:12px; border:1px solid var(--line-strong); border-radius:10px; background:var(--panel);}
+  .doc-panel.open{display:block;}
+  .doc-panel-title{font-size:13px; font-weight:700; color:var(--ink); margin-bottom:9px;}
+  .doc-pick-row{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px;}
+  .doc-pick-row .btn{padding:10px 4px; font-size:12.5px; text-align:center;}
+  .doc-items{display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
+  .doc-item{display:flex; align-items:center; gap:9px; padding:6px 8px; background:var(--bg); border-radius:8px; font-size:12.5px; color:var(--ink);}
+  .doc-item img{width:38px; height:38px; object-fit:cover; border-radius:5px; flex:none; background:var(--line);}
+  .doc-item .doc-kind{width:38px; height:38px; border-radius:5px; flex:none; background:var(--accent-bg); color:var(--accent-fg); font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+  .doc-item .doc-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .doc-item .doc-size{flex:none; color:var(--ink-faint); font-size:11.5px;}
+  .doc-item .doc-remove{flex:none; width:28px; height:28px; border:none; background:none; color:var(--ink-soft); font-size:15px; cursor:pointer; border-radius:50%;}
+  .doc-combine{display:none; align-items:center; gap:8px; font-size:13px; color:var(--ink); margin-bottom:10px; cursor:pointer;}
+  .doc-combine.show{display:flex;}
+  .doc-combine input{width:18px; height:18px; flex:none;}
+  .doc-desc-row{display:flex; gap:7px; margin-bottom:8px;}
+  .doc-desc-row input[type=text]{flex:1; min-width:0; font-family:'Inter',sans-serif; font-size:16px; padding:10px 12px; border:1.5px solid var(--line-strong); border-radius:9px; background:var(--bg); color:var(--ink);}
+  .doc-desc-row input[type=text]:focus{outline:none; border-color:var(--amber);}
+  .doc-date-row{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); margin-bottom:10px;}
+  .doc-date-row input[type=date]{font-size:14px; padding:7px 9px; border:1px solid var(--line-strong); border-radius:8px; background:var(--bg); color:var(--ink);}
+  .doc-status{font-size:12.5px; color:var(--ink-soft); margin-bottom:8px; min-height:0;}
+  .doc-status.error{color:var(--danger); font-weight:600;}
+  .doc-progress{height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-bottom:10px; display:none;}
+  .doc-progress.show{display:block;}
+  .doc-progress > div{height:100%; width:0; background:var(--amber); transition:width .2s ease;}
+  .doc-actions{display:flex; gap:8px;}
+  .doc-actions .btn-primary{flex:1;}
+  .att-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .att-chip{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--accent-bg); color:var(--accent-fg); text-decoration:none; cursor:pointer;}
+  .att-chip:hover{filter:brightness(.96);}
+  .week-entry-item .att-chips{margin:0; padding:0 10px 8px;}
+  .doc-filter-toggle{font-size:12.5px; padding:2px 0;}
+  .doc-filter-toggle.active{color:var(--amber); text-decoration:none; font-weight:700;}
+
   /* --- Arama --- */
   .search-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-bottom:16px; box-shadow:var(--shadow-sm);}
   .search-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
@@ -235,7 +273,8 @@
     .input-form textarea{font-size:17px; min-height:76px; border-width:1.5px; padding:10px 12px;}
     .input-actions{flex-direction:row; align-items:stretch; gap:7px;}
     .input-actions .btn-primary{flex:1; width:auto; padding:11px 16px; font-size:15px;}
-    .input-actions .mic-btn{flex:none; justify-content:center; padding:0 14px; font-size:12px;}
+    .input-actions .mic-btn, .input-actions .doc-btn{flex:none; justify-content:center; padding:0 12px; font-size:12px;}
+    .doc-desc-row .mic-btn{padding:0 12px; font-size:12px;}
 
     .search-card{padding:12px; margin-top:2px;}
     .search-row{flex-direction:column; align-items:stretch; gap:6px;}
@@ -332,9 +371,34 @@
       <textarea id="mainInput" placeholder="e.g.&#10;Apple hill davud 2 kisi parapet de calisiyor block 1&#10;1067 mississauga beton slab 2 kisi&#10;25 mabelle epoxy icin izzet 3 kisi yarim gun calisdi"></textarea>
       <div class="input-actions">
         <button type="button" class="mic-btn" id="mainMicBtn"><span class="dot"></span>Speak</button>
+        <button type="button" class="doc-btn" id="docBtn">📎 Document</button>
         <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
+    <div class="doc-panel" id="docPanel">
+      <div class="doc-panel-title">New document</div>
+      <div class="doc-pick-row">
+        <button type="button" class="btn btn-ghost" id="docTakePhoto">Take photo</button>
+        <button type="button" class="btn btn-ghost" id="docTakeVideo">Record video</button>
+        <button type="button" class="btn btn-ghost" id="docChoose">Choose files</button>
+      </div>
+      <input type="file" id="docPhotoInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="docVideoInput" accept="video/*" capture="environment" hidden>
+      <input type="file" id="docFileInput" accept="image/*,video/*,application/pdf" multiple hidden>
+      <div class="doc-items" id="docItems"></div>
+      <label class="doc-combine" id="docCombineWrap"><input type="checkbox" id="docCombine"><span>Combine photos into one PDF</span></label>
+      <div class="doc-desc-row">
+        <input type="text" id="docDesc" autocomplete="off" placeholder="Yogurtcu sandwich panel fatura 4700">
+        <button type="button" class="mic-btn" id="docMicBtn"><span class="dot"></span>Speak</button>
+      </div>
+      <div class="doc-date-row"><span>Date</span><input type="date" id="docDate"></div>
+      <div class="doc-progress" id="docProgress"><div></div></div>
+      <div class="doc-status" id="docStatus"></div>
+      <div class="doc-actions">
+        <button type="button" class="btn btn-ghost" id="docCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="docSave">Save document</button>
+      </div>
+    </div>
     <div id="inputPreview"></div>
   </div>
 
@@ -347,6 +411,7 @@
       </div>
       <div class="search-toggles">
         <button type="button" class="link-btn date-filter-toggle" id="dateFilterToggle">Date filter</button>
+        <button type="button" class="link-btn doc-filter-toggle" id="docFilterToggle">Documents only</button>
       </div>
       <div class="date-filter-row" id="dateFilterRow">
         <input type="date" id="filterStart">
@@ -744,7 +809,7 @@ function getSearchTerms(){
 
 function entryMatchesGroups(e, groups){
   if(groups.length === 0) return true;
-  const hay = normalizeTr(e.metin);
+  const hay = normalizeTr(entryText(e));
   return groups.some(g => g.type === 'phrase' ? hay.includes(g.phrase) : g.words.every(w => hay.includes(w)));
 }
 
@@ -800,10 +865,12 @@ function getFiltered(){
     .filter(e => !start || e.tarih >= start)
     .filter(e => !end || e.tarih <= end)
     .filter(e => entryMatchesGroups(e, groups))
+    .filter(e => !docsOnly || splitEntryText(e.metin).atts.length > 0)
     .sort((a,b) => b.tarih.localeCompare(a.tarih));
 }
 
 let editingEntryId = null;
+let docsOnly = false;
 
 function entryRowHtml(e, terms){
   const idAttr = escapeAttr(e.id);
@@ -813,7 +880,7 @@ function entryRowHtml(e, terms){
         <div class="edit-fields">
           <input type="date" id="edit-date-${idAttr}" value="${escapeAttr(e.tarih)}" class="edit-date-input">
           <div class="edit-body-row">
-            <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(e.metin)}</textarea>
+            <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(entryText(e))}</textarea>
             <div class="ractions edit-actions-col">
               <button class="btn-icon edit-save" data-action="save-entry" data-id="${idAttr}" aria-label="Save">Save</button>
               <button class="btn-icon" data-action="cancel-entry" aria-label="Cancel">Cancel</button>
@@ -822,11 +889,12 @@ function entryRowHtml(e, terms){
         </div>
       </div>`;
   }
+  const parts = splitEntryText(e.metin);
   return `
     <div class="result-row" data-id="${idAttr}">
       <div class="swipe-content">
         ${dateBadgeHtml(e.tarih)}
-        <div class="rtext" data-action="start-edit" data-id="${idAttr}" title="Click to edit">${terms ? highlightText(e.metin, terms) : escapeHtml(e.metin)}</div>
+        <div class="rtext" data-action="start-edit" data-id="${idAttr}" title="Click to edit">${terms ? highlightText(parts.text, terms) : escapeHtml(parts.text)}${attChipsHtml(parts.atts)}</div>
         <div class="ractions">
           <button class="btn-icon" data-action="start-edit" data-id="${idAttr}" aria-label="Edit">Edit</button>
           <button class="btn-icon" data-action="delete-entry" data-id="${idAttr}" aria-label="Delete">Delete</button>
@@ -891,7 +959,7 @@ window.saveEditEntry = async function(id){
   const dateEl = document.getElementById('edit-date-' + id);
   const trimmed = textEl.value.trim();
   if(!trimmed){ textEl.style.borderColor = 'var(--danger)'; textEl.focus(); return; }
-  e.metin = trimmed;
+  e.metin = trimmed + attTokens(splitEntryText(e.metin).atts);
   if(dateEl) e.tarih = dateEl.value || e.tarih;
   editingEntryId = null;
   if(newUnsavedEntryId === id) newUnsavedEntryId = null;
@@ -910,7 +978,7 @@ function renderResults(){
   const terms = getSearchTerms();
   const start = document.getElementById('filterStart').value;
   const end = document.getElementById('filterEnd').value;
-  const active = groups.length > 0 || start || end;
+  const active = groups.length > 0 || start || end || docsOnly;
 
   const countEl = document.getElementById('resultCount');
   const listEl = document.getElementById('resultList');
@@ -947,7 +1015,7 @@ function renderResults(){
   const uniqueDays = new Set(filtered.map(e => e.tarih)).size;
   let personDayTotal = 0, countedEntries = 0;
   filtered.forEach(e => {
-    const n = extractPersonCount(e.metin);
+    const n = extractPersonCount(entryText(e));
     if(n !== null){ personDayTotal += n; countedEntries++; }
   });
   const missing = filtered.length - countedEntries;
@@ -1104,7 +1172,7 @@ function weekItemHtml(e){
     return `
       <div class="week-entry-item editing">
         <div class="edit-body-row">
-          <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(e.metin)}</textarea>
+          <textarea id="edit-text-${idAttr}" class="edit-text-input" rows="1">${escapeHtml(entryText(e))}</textarea>
           <div class="week-edit-actions">
             <button class="btn-icon edit-save" data-action="save-entry" data-id="${idAttr}" aria-label="Save">Save</button>
             <button class="btn-icon" data-action="cancel-entry" aria-label="Cancel">Cancel</button>
@@ -1112,7 +1180,8 @@ function weekItemHtml(e){
         </div>
       </div>`;
   }
-  return `<div class="week-entry-item" data-id="${idAttr}"><div class="swipe-content" data-action="start-edit" data-id="${idAttr}" title="Click to edit">${escapeHtml(e.metin)}</div></div>`;
+  const wparts = splitEntryText(e.metin);
+  return `<div class="week-entry-item" data-id="${idAttr}"><div class="swipe-content" data-action="start-edit" data-id="${idAttr}" title="Click to edit">${escapeHtml(wparts.text)}</div>${attChipsHtml(wparts.atts)}</div>`;
 }
 
 function renderWeekGrid(){
@@ -1172,7 +1241,7 @@ function renderMonthlyGrid(){
       <div class="${cls.join(' ')}" data-action="select-day" data-iso="${iso}">
         <div class="num">${d.getDate()}</div>
         ${dayEntries.length === 0 ? '' : `<div class="cal-day-items">
-          ${visible.map(e => `<div class="cal-item">${escapeHtml(e.metin)}</div>`).join('')}
+          ${visible.map(e => { const mp = splitEntryText(e.metin); return `<div class="cal-item">${mp.atts.length ? '📎 ' : ''}${escapeHtml(mp.text)}</div>`; }).join('')}
           ${extra > 0 ? `<div class="cal-more">+${extra} more</div>` : ''}
         </div>`}
       </div>`;
@@ -1199,8 +1268,345 @@ function renderDayPanel(){
 }
 
 // ============================================================
+// Evrak ekleri: foto / video / PDF -> Google Drive
+// Ek baglantilari kaydin metninin sonunda " 📎PDF https://drive.google.com/..."
+// seklinde saklanir. Boylece mevcut Sheet semasi (id/tarih/metin) ve mevcut
+// Apps Script hic degismez; ekler ayri bir Apps Script uzerinden yuklenir.
+// ============================================================
+const DOCS_API_URL = 'https://script.google.com/macros/s/AKfycbzfcGLbgQTSBfQ3eAsKYeRnUh5sox4wrNFhI0g87Z_4fU2W7GQTjn4ZRoKqhMCV6cT0YQ/exec';
+const ATT_RE = /\s*📎(PDF|IMG|VID|FILE)\s+(https:\/\/drive\.google\.com\/\S+)/g;
+const ATT_LABEL = { PDF:'PDF', IMG:'Photo', VID:'Video', FILE:'File' };
+
+function splitEntryText(metin){
+  const atts = [];
+  const text = String(metin || '').replace(ATT_RE, (m, type, url) => { atts.push({ type, url }); return ''; }).trim();
+  return { text, atts };
+}
+function entryText(e){ return splitEntryText(e.metin).text; }
+function attTokens(atts){ return atts.map(a => ` 📎${a.type} ${a.url}`).join(''); }
+function attChipsHtml(atts){
+  if(!atts.length) return '';
+  return `<div class="att-chips" data-action="noop">${atts.map(a =>
+    `<a class="att-chip" href="${escapeAttr(a.url)}" target="_blank" rel="noopener">📎 ${ATT_LABEL[a.type] || 'File'}</a>`).join('')}</div>`;
+}
+
+const DOC_MAX_BYTES = 500 * 1024 * 1024;
+const DOC_CHUNK = 4 * 1024 * 1024; // Drive: 256 KB'nin kati olmali
+const DOC_IMG_MAX = 2000;
+let docItems = [];
+let docBusy = false;
+let docDateTouched = false;
+const docUploaded = new Map(); // yukleme birimi anahtari -> {type,url}; tekrar denemede ayni dosya iki kez yuklenmesin
+let docSeq = 0;
+
+function docKindOf(file){
+  const t = file.type || '';
+  if(t.startsWith('image/')) return 'IMG';
+  if(t.startsWith('video/')) return 'VID';
+  if(t === 'application/pdf' || /\.pdf$/i.test(file.name)) return 'PDF';
+  return 'FILE';
+}
+function fmtBytes(n){
+  if(n >= 1048576) return (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB';
+  return Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+function docSetStatus(msg, isError){
+  const el = document.getElementById('docStatus');
+  el.textContent = msg || '';
+  el.className = 'doc-status' + (isError ? ' error' : '');
+}
+function docSetProgress(frac){
+  const wrap = document.getElementById('docProgress');
+  if(frac === null){ wrap.classList.remove('show'); return; }
+  wrap.classList.add('show');
+  wrap.firstElementChild.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+}
+function docCombinePref(){
+  try{ return localStorage.getItem('docCombinePdf') !== '0'; }catch(e){ return true; }
+}
+function renderDocItems(){
+  const box = document.getElementById('docItems');
+  box.innerHTML = '';
+  docItems.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'doc-item';
+    if(it.kind === 'IMG' && it.thumb){
+      const img = document.createElement('img'); img.src = it.thumb; img.alt = ''; row.appendChild(img);
+    }else{
+      const k = document.createElement('div'); k.className = 'doc-kind'; k.textContent = ATT_LABEL[it.kind].toUpperCase(); row.appendChild(k);
+    }
+    const name = document.createElement('div'); name.className = 'doc-name'; name.textContent = it.file.name || ATT_LABEL[it.kind]; row.appendChild(name);
+    const size = document.createElement('div'); size.className = 'doc-size'; size.textContent = fmtBytes(it.file.size); row.appendChild(size);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'doc-remove'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove');
+    rm.disabled = docBusy;
+    rm.addEventListener('click', () => {
+      if(docBusy) return;
+      if(it.thumb) URL.revokeObjectURL(it.thumb);
+      docItems = docItems.filter(x => x !== it);
+      renderDocItems();
+    });
+    row.appendChild(rm);
+    box.appendChild(row);
+  });
+  const imgCount = docItems.filter(x => x.kind === 'IMG').length;
+  document.getElementById('docCombineWrap').classList.toggle('show', imgCount > 0);
+}
+function addDocFiles(fileList){
+  const tooBig = [];
+  Array.from(fileList || []).forEach(file => {
+    if(!file || !file.size) return;
+    if(file.size > DOC_MAX_BYTES){ tooBig.push(file.name); return; }
+    const kind = docKindOf(file);
+    docItems.push({ id: 'f' + (++docSeq), file, kind, thumb: kind === 'IMG' ? URL.createObjectURL(file) : null });
+  });
+  renderDocItems();
+  docSetStatus(tooBig.length ? `Too large (over 500 MB), not added: ${tooBig.join(', ')}` : '', tooBig.length > 0);
+}
+function resetDocPanel(){
+  docItems.forEach(it => { if(it.thumb) URL.revokeObjectURL(it.thumb); });
+  docItems = [];
+  docUploaded.clear();
+  docDateTouched = false;
+  document.getElementById('docDesc').value = '';
+  document.getElementById('docDate').value = toISODate(new Date());
+  document.getElementById('docCombine').checked = docCombinePref();
+  docSetStatus('');
+  docSetProgress(null);
+  renderDocItems();
+}
+function setDocPanelOpen(open){
+  document.getElementById('docPanel').classList.toggle('open', open);
+  document.getElementById('docBtn').classList.toggle('active', open);
+  if(open && !DOCS_API_URL) docSetStatus('Document storage is not connected yet — documents cannot be saved.', true);
+}
+function setDocBusy(busy){
+  docBusy = busy;
+  ['docTakePhoto','docTakeVideo','docChoose','docCancel','docSave','docCombine','docDesc','docDate'].forEach(id => {
+    document.getElementById(id).disabled = busy;
+  });
+  document.getElementById('docSave').textContent = busy ? 'Saving...' : 'Save document';
+  renderDocItems();
+}
+
+async function docsPost(payload){
+  const res = await fetch(DOCS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if(!data || data.status !== 'ok') throw new Error((data && data.message) || 'Upload failed');
+  return data;
+}
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result); resolve(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = () => reject(r.error || new Error('Could not read file'));
+    r.readAsDataURL(blob);
+  });
+}
+const docSleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Buyuk dosyalar (video) parca parca gider; bir parca yarida kalirsa Drive'a
+// "nerede kaldik" diye sorulup oradan devam edilir - bastan yuklenmez.
+async function uploadBlob(blob, name, mimeType, dateISO, onProgress){
+  const started = await docsPost({ action:'start', name, mimeType, size: blob.size, date: dateISO });
+  const uploadUrl = started.uploadUrl;
+  let offset = 0, failures = 0;
+  while(true){
+    try{
+      const part = blob.slice(offset, offset + DOC_CHUNK);
+      const data = await blobToBase64(part);
+      const r = await docsPost({ action:'chunk', uploadUrl, offset, total: blob.size, mimeType, data });
+      failures = 0;
+      if(r.done){ onProgress(1); return r.url; }
+      offset = typeof r.next === 'number' ? r.next : offset + part.size;
+      onProgress(offset / blob.size);
+    }catch(err){
+      failures++;
+      if(failures > 4) throw err;
+      await docSleep(1500 * failures);
+      try{
+        const s = await docsPost({ action:'status', uploadUrl, total: blob.size });
+        if(s.done){ onProgress(1); return s.url; }
+        offset = s.next || 0;
+      }catch(e2){ /* bir sonraki turda ayni parcayi yeniden dene */ }
+    }
+  }
+}
+
+async function decodeImage(file){
+  if(window.createImageBitmap){
+    try{ return await createImageBitmap(file, { imageOrientation: 'from-image' }); }catch(e){}
+  }
+  return await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read photo')); };
+    img.src = url;
+  });
+}
+async function shrinkImage(file){
+  const img = await decodeImage(file);
+  const w0 = img.width, h0 = img.height;
+  const scale = Math.min(1, DOC_IMG_MAX / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  if(img.close) img.close();
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.82));
+  if(!blob) throw new Error('Could not process photo');
+  canvas.width = canvas.height = 0;
+  return { dataUrl, blob, w, h };
+}
+let jsPdfLoading = null;
+function loadJsPdf(){
+  if(window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPdfLoading){
+    jsPdfLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('PDF tool failed to load'));
+      s.onerror = () => { jsPdfLoading = null; reject(new Error('PDF tool could not be loaded — check your connection, or untick "Combine photos into one PDF"')); };
+      document.head.appendChild(s);
+    });
+  }
+  return jsPdfLoading;
+}
+async function buildPdf(imageItems){
+  const JsPDF = await loadJsPdf();
+  let pdf = null;
+  for(const it of imageItems){
+    const { dataUrl, w, h } = await shrinkImage(it.file);
+    const pw = 595, ph = Math.round(595 * h / w);
+    const orient = ph >= pw ? 'p' : 'l';
+    if(!pdf) pdf = new JsPDF({ unit:'pt', format:[pw, ph], orientation: orient, compress: true });
+    else pdf.addPage([pw, ph], orient);
+    pdf.addImage(dataUrl, 'JPEG', 0, 0, pw, ph, undefined, 'FAST');
+  }
+  return pdf.output('blob');
+}
+function docFileBase(dateISO, desc){
+  const slug = normalizeTr(desc).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'evrak';
+  return `${dateISO}_${slug}`;
+}
+function extOf(file, fallback){
+  const m = /\.([a-z0-9]{2,5})$/i.exec(file.name || '');
+  return m ? m[1].toLowerCase() : fallback;
+}
+
+async function saveDocument(){
+  if(docBusy) return;
+  const desc = document.getElementById('docDesc').value.replace(/\s+/g, ' ').trim();
+  if(!DOCS_API_URL){ docSetStatus('Document storage is not connected yet — documents cannot be saved.', true); return; }
+  if(docItems.length === 0){ docSetStatus('Add a photo, video or file first.', true); return; }
+  if(!desc){ docSetStatus('Write a short description so you can find it later.', true); document.getElementById('docDesc').focus(); return; }
+  const dateEl = document.getElementById('docDate');
+  const dateISO = (docDateTouched ? dateEl.value : (extractDateOnly(desc) || dateEl.value)) || toISODate(new Date());
+  const combine = document.getElementById('docCombine').checked;
+  try{ localStorage.setItem('docCombinePdf', combine ? '1' : '0'); }catch(e){}
+
+  // Yukleme birimleri: (istege bagli) tek PDF + geri kalan dosyalar
+  const images = docItems.filter(x => x.kind === 'IMG');
+  const units = [];
+  if(combine && images.length > 0){
+    units.push({ key: 'pdf:' + images.map(x => x.id).join(','), type: 'PDF', ext: 'pdf', mime: 'application/pdf', weight: images.reduce((s, x) => s + x.file.size, 0), make: () => buildPdf(images) });
+  }
+  docItems.forEach(it => {
+    if(it.kind === 'IMG'){
+      if(combine) return;
+      units.push({ key: it.id, type: 'IMG', ext: 'jpg', mime: 'image/jpeg', weight: it.file.size,
+        make: async () => { try{ return (await shrinkImage(it.file)).blob; }catch(e){ return it.file; } } });
+    }else{
+      const fallbackExt = it.kind === 'VID' ? 'mp4' : it.kind === 'PDF' ? 'pdf' : 'bin';
+      units.push({ key: it.id, type: it.kind, ext: extOf(it.file, fallbackExt), mime: it.file.type || 'application/octet-stream', weight: it.file.size, make: async () => it.file });
+    }
+  });
+
+  setDocBusy(true);
+  docSetProgress(0);
+  const totalWeight = units.reduce((s, u) => s + u.weight, 0) || 1;
+  let doneWeight = 0;
+  const base = docFileBase(dateISO, desc);
+  const atts = [];
+  try{
+    for(let i = 0; i < units.length; i++){
+      const u = units[i];
+      if(!docUploaded.has(u.key)){
+        docSetStatus(`Preparing ${i + 1} of ${units.length}...`);
+        const blob = await u.make();
+        const mime = (u.type === 'IMG' && blob.type) ? blob.type : u.mime;
+        const ext = (u.type === 'IMG' && blob.type !== 'image/jpeg') ? extOf(blob, 'jpg') : u.ext;
+        const name = `${base}${units.length > 1 ? '_' + (i + 1) : ''}.${ext}`;
+        docSetStatus(`Uploading ${i + 1} of ${units.length} (${fmtBytes(blob.size)})...`);
+        const url = await uploadBlob(blob, name, mime, dateISO, f => docSetProgress((doneWeight + u.weight * f) / totalWeight));
+        docUploaded.set(u.key, { type: u.type, url });
+      }
+      atts.push(docUploaded.get(u.key));
+      doneWeight += u.weight;
+      docSetProgress(doneWeight / totalWeight);
+    }
+    docSetStatus('Saving entry...');
+    const entry = { id: newId(), tarih: dateISO, metin: desc + attTokens(atts) };
+    entries.push(entry);
+    const result = await apiSaveEntry(entry);
+    if(!result || result.status !== 'ok'){
+      entries = entries.filter(e => e.id !== entry.id);
+      throw new Error('Files are uploaded, but the entry could not be saved. Tap Save document again — files will not be uploaded twice.');
+    }
+    setDocBusy(false);
+    resetDocPanel();
+    setDocPanelOpen(false);
+    const box = document.getElementById('inputPreview');
+    box.innerHTML = `
+      <div class="saved-confirm">
+        <div class="saved-confirm-head">✓ Document saved (${atts.length} ${atts.length === 1 ? 'file' : 'files'})</div>
+        <div class="saved-confirm-row"><span class="rdate">${fmtDate(entry.tarih)} <span style="color:var(--accent-fg); font-weight:600;">${dowNameEn(entry.tarih)}</span></span><span>${escapeHtml(desc)}</span></div>
+      </div>`;
+    setTimeout(() => { box.innerHTML = ''; }, 6000);
+    render();
+  }catch(err){
+    console.error(err);
+    setDocBusy(false);
+    docSetProgress(null);
+    docSetStatus((err && err.message) || 'Upload failed — check your connection and try again.', true);
+  }
+}
+
+function setupDocPanel(){
+  document.getElementById('docBtn').addEventListener('click', () => {
+    if(docBusy) return;
+    const willOpen = !document.getElementById('docPanel').classList.contains('open');
+    if(willOpen && docItems.length === 0) resetDocPanel();
+    setDocPanelOpen(willOpen);
+  });
+  [['docTakePhoto','docPhotoInput'], ['docTakeVideo','docVideoInput'], ['docChoose','docFileInput']].forEach(([btnId, inputId]) => {
+    const input = document.getElementById(inputId);
+    document.getElementById(btnId).addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { addDocFiles(input.files); input.value = ''; });
+  });
+  document.getElementById('docDate').addEventListener('change', () => { docDateTouched = true; });
+  document.getElementById('docDesc').addEventListener('input', () => {
+    if(docDateTouched) return;
+    const d = extractDateOnly(document.getElementById('docDesc').value);
+    document.getElementById('docDate').value = d || toISODate(new Date());
+  });
+  document.getElementById('docCancel').addEventListener('click', () => { if(docBusy) return; resetDocPanel(); setDocPanelOpen(false); });
+  document.getElementById('docSave').addEventListener('click', saveDocument);
+  window.addEventListener('beforeunload', evt => { if(docBusy){ evt.preventDefault(); evt.returnValue = ''; } });
+  setupVoiceButton('docMicBtn', 'docDesc');
+}
+
+// ============================================================
 // Sesle yazma (Web Speech API)
 // ============================================================
+let activeVoiceStop = null; // ayni anda tek mikrofon oturumu
 function setupVoiceButton(btnId, targetId){
   const btn = document.getElementById(btnId);
   const target = document.getElementById(targetId);
@@ -1261,6 +1667,8 @@ function setupVoiceButton(btnId, targetId){
     lastResults = null;
   }
   function startListening(){
+    if(activeVoiceStop && activeVoiceStop !== stopListening) activeVoiceStop();
+    activeVoiceStop = stopListening;
     commit();
     try{
       recognition.start();
@@ -1435,6 +1843,12 @@ function init(){
   selectedDay = toISODate(new Date());
 
   setupVoiceButton('mainMicBtn', 'mainInput');
+  setupDocPanel();
+  document.getElementById('docFilterToggle').addEventListener('click', () => {
+    docsOnly = !docsOnly;
+    document.getElementById('docFilterToggle').classList.toggle('active', docsOnly);
+    renderResults();
+  });
   setupSwipeToDelete('resultList');
   setupSwipeToDelete('dayPanel');
   setupSwipeToDelete('calendarBody');
@@ -1462,6 +1876,8 @@ function init(){
     syncSearchClear();
     document.getElementById('filterStart').value = '';
     document.getElementById('filterEnd').value = '';
+    docsOnly = false;
+    document.getElementById('docFilterToggle').classList.remove('active');
     renderResults();
   });
 
