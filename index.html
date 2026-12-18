@@ -215,6 +215,24 @@
   .cal-day.selected{background:var(--accent-bg); box-shadow:var(--shadow-md);}
   .cal-day .num{font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--ink-soft);}
   .cal-day-items{display:flex; flex-direction:column; gap:4px;}
+  .cal-day.blank{visibility:hidden; pointer-events:none;}
+  .cal-dots{display:none;}
+  .dow-one{display:none;}
+  .month-jump{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+  .month-jump .mj-year{font-family:'Oswald',sans-serif; font-size:16px; font-weight:600; min-width:52px; text-align:center;}
+  .month-jump .btn{padding:6px 14px; font-size:15px; line-height:1;}
+  .month-chips{display:grid; grid-template-columns:repeat(12,1fr); gap:5px; margin-bottom:14px;}
+  .month-chip{position:relative; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; padding:8px 2px; border-radius:8px; border:1px solid var(--line-strong); background:var(--panel); color:var(--ink-soft); cursor:pointer; text-align:center;}
+  .month-chip:hover{border-color:var(--ink-faint);}
+  .month-chip.active{background:var(--navy); border-color:var(--navy); color:var(--navy-ink);}
+  .month-chip.current:not(.active){border-color:var(--amber); color:var(--amber);}
+  .month-chip.has-entries::after{content:''; position:absolute; left:50%; bottom:3px; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--accent-strip);}
+  .day-panel-title{font-family:'Oswald',sans-serif; font-size:16px; font-weight:500; margin:0 0 9px;}
+  .quick-add{display:flex; gap:8px; margin-bottom:12px;}
+  .quick-add input{flex:1; min-width:0; font-family:'Inter',sans-serif; font-size:16px; padding:11px 12px; border:1.5px solid var(--line-strong); border-radius:10px; background:var(--panel); color:var(--ink);}
+  .quick-add input:focus{outline:none; border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-bg);}
+  .quick-add .btn-primary{flex:none; padding:0 18px;}
+  .quick-add-error{font-size:12.5px; font-weight:600; color:var(--danger); margin:-6px 0 10px;}
   .cal-item{font-size:10.5px; font-weight:500; line-height:1.4; padding:4px 6px; border-radius:5px; background:var(--bg); border-left:2.5px solid var(--accent-strip); color:var(--ink); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word;}
   .cal-more{font-size:9.5px; font-weight:700; color:var(--accent-fg); padding:2px 6px; cursor:pointer;}
 
@@ -298,6 +316,25 @@
     .tab{padding:12px 4px; font-size:13px; text-align:center;}
 
     /* Takvim gezinme: onceki/sonraki/tarih/bugune git alt alta, net sirayla */
+    /* Aylik gorunum (telefon): kompakt takvim - gun numarasi + kayit noktasi */
+    .month-chips{grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:10px;}
+    .month-chip{font-size:13px; padding:10px 2px 11px;}
+    .cal-grid{gap:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:6px 4px 2px; margin-bottom:14px; touch-action:pan-y;}
+    .dow-full{display:none;}
+    .dow-one{display:inline;}
+    .cal-dow{font-size:11.5px; padding:4px 0 6px;}
+    .cal-dow.weekend{color:var(--ink-faint); opacity:.7;}
+    .cal-day, .cal-day.today{background:none; border:none; border-top:1px solid var(--line); border-radius:0; box-shadow:none; min-height:56px; padding:7px 0 5px; align-items:center; gap:3px;}
+    .cal-day.selected{background:none; box-shadow:none;}
+    .cal-day .num{font-family:'Inter',sans-serif; font-size:17px; font-weight:600; color:var(--ink); width:34px; height:34px; line-height:34px; text-align:center; border-radius:50%;}
+    .cal-day.weekend .num{color:var(--ink-faint);}
+    .cal-day.selected .num{background:var(--accent-bg); color:var(--accent-fg); box-shadow:0 0 0 2px var(--navy);}
+    .cal-day.today .num{background:var(--amber); color:var(--amber-ink);}
+    .cal-day.today.selected .num{box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--amber);}
+    .cal-day-items{display:none;}
+    .cal-dots{display:flex; gap:3px; height:6px; align-items:center;}
+    .cal-dot{width:6px; height:6px; border-radius:50%; background:var(--accent-strip);}
+    .cal-dot.doc{background:var(--amber);}
     .cal-toolbar{gap:9px;}
     .cal-nav{width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;}
     .cal-period{grid-column:1 / -1; order:-1; min-width:0; font-size:17px; font-weight:600; padding:8px 0 2px;}
@@ -916,6 +953,9 @@ document.addEventListener('click', function(evt){
   else if(action === 'save-entry') window.saveEditEntry(id);
   else if(action === 'cancel-entry') window.cancelEditEntry();
   else if(action === 'select-day') window.selectDay(el.dataset.iso);
+  else if(action === 'jump-month') setCalMonth(calAnchor.getFullYear(), parseInt(el.dataset.month, 10));
+  else if(action === 'jump-year') setCalMonth(calAnchor.getFullYear() + parseInt(el.dataset.delta, 10), calAnchor.getMonth());
+  else if(action === 'quick-add') window.quickAddForDay();
 });
 
 window.startEditEntry = function(id){
@@ -1118,18 +1158,27 @@ function startOfWeekMon(d){
 }
 
 function switchCalMode(mode){
+  const prevMode = calMode;
   calMode = mode;
   document.getElementById('calTodayTabBtn').classList.toggle('active', mode === 'today');
   document.getElementById('calWeekBtn').classList.toggle('active', mode === 'week');
   document.getElementById('calMonthlyBtn').classList.toggle('active', mode === 'monthly');
   if(mode === 'today'){
     calAnchor = new Date();
+  }else if(mode === 'week' && prevMode === 'monthly' && selectedDay){
+    // Aydan haftaya gecerken secili gunun haftasini goster
+    const [y, m, d] = selectedDay.split('-').map(Number);
+    calAnchor = new Date(y, m - 1, d);
+  }else if(mode === 'monthly'){
+    setCalMonth(calAnchor.getFullYear(), calAnchor.getMonth());
+    return;
   }
   renderCalendar();
 }
 function navPeriod(delta){
   if(calMode === 'monthly'){
-    calAnchor = new Date(calAnchor.getFullYear(), calAnchor.getMonth() + delta, 1);
+    setCalMonth(calAnchor.getFullYear(), calAnchor.getMonth() + delta);
+    return;
   }else if(calMode === 'today'){
     calAnchor.setDate(calAnchor.getDate() + delta);
     selectedDay = toISODate(calAnchor);
@@ -1217,36 +1266,76 @@ function renderWeekGrid(){
 
 const MONTH_ITEM_LIMIT = 3;
 
+function setCalMonth(year, month){
+  calAnchor = new Date(year, month, 1);
+  // Secili gun gorunen ayin disinda kalmasin: bu aysa bugun, degilse ayin 1'i
+  const today = new Date();
+  const prefix = toISODate(calAnchor).slice(0, 7);
+  if(!selectedDay || selectedDay.slice(0, 7) !== prefix){
+    selectedDay = (today.getFullYear() === calAnchor.getFullYear() && today.getMonth() === calAnchor.getMonth())
+      ? toISODate(today) : toISODate(calAnchor);
+  }
+  renderCalendar();
+}
+
 function renderMonthlyGrid(){
   const year = calAnchor.getFullYear(), month = calAnchor.getMonth();
   const firstOfMonth = new Date(year, month, 1);
   const startOffset = (firstOfMonth.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cellCount = Math.ceil((startOffset + daysInMonth) / 7) * 7;
   const gridStart = new Date(year, month, 1 - startOffset);
-  const todayIso = toISODate(new Date());
+  const today = new Date();
+  const todayIso = toISODate(today);
 
-  let html = DOW_SHORT.map(d => `<div class="cal-dow">${d}</div>`).join('');
-  for(let i=0;i<42;i++){
+  // Aylar arasi hizli gecis: yil oklari + 12 ay dugmesi
+  const yearPrefix = String(year) + '-';
+  const monthsWithEntries = new Set();
+  entries.forEach(e => { if(e.tarih && e.tarih.startsWith(yearPrefix)) monthsWithEntries.add(parseInt(e.tarih.slice(5, 7), 10) - 1); });
+  const chips = MONTH_SHORT.map((name, i) => {
+    const cls = ['month-chip'];
+    if(i === month) cls.push('active');
+    if(year === today.getFullYear() && i === today.getMonth()) cls.push('current');
+    if(monthsWithEntries.has(i)) cls.push('has-entries');
+    return `<button type="button" class="${cls.join(' ')}" data-action="jump-month" data-month="${i}">${name}</button>`;
+  }).join('');
+  const jumpHtml = `
+    <div class="month-jump">
+      <button type="button" class="btn btn-ghost" data-action="jump-year" data-delta="-1" aria-label="Previous year">‹</button>
+      <span class="mj-year">${year}</span>
+      <button type="button" class="btn btn-ghost" data-action="jump-year" data-delta="1" aria-label="Next year">›</button>
+    </div>
+    <div class="month-chips">${chips}</div>`;
+
+  let html = DOW_SHORT.map((d, i) => `<div class="cal-dow${i >= 5 ? ' weekend' : ''}"><span class="dow-full">${d}</span><span class="dow-one">${d[0]}</span></div>`).join('');
+  for(let i=0;i<cellCount;i++){
     const d = new Date(gridStart);
     d.setDate(gridStart.getDate() + i);
     const iso = toISODate(d);
+    if(d.getMonth() !== month){
+      html += `<div class="cal-day blank"></div>`;
+      continue;
+    }
     const dayEntries = entriesOn(iso);
-    const outside = d.getMonth() !== month;
     const cls = ['cal-day'];
-    if(outside) cls.push('outside');
+    if(i % 7 >= 5) cls.push('weekend');
     if(iso === todayIso) cls.push('today');
     if(iso === selectedDay) cls.push('selected');
     const visible = dayEntries.slice(0, MONTH_ITEM_LIMIT);
     const extra = dayEntries.length - visible.length;
+    const hasDoc = dayEntries.some(e => splitEntryText(e.metin).atts.length > 0);
+    const hasPlain = dayEntries.some(e => splitEntryText(e.metin).atts.length === 0);
     html += `
       <div class="${cls.join(' ')}" data-action="select-day" data-iso="${iso}">
         <div class="num">${d.getDate()}</div>
+        <div class="cal-dots">${hasPlain ? '<span class="cal-dot"></span>' : ''}${hasDoc ? '<span class="cal-dot doc"></span>' : ''}</div>
         ${dayEntries.length === 0 ? '' : `<div class="cal-day-items">
           ${visible.map(e => { const mp = splitEntryText(e.metin); return `<div class="cal-item">${mp.atts.length ? '📎 ' : ''}${escapeHtml(mp.text)}</div>`; }).join('')}
           ${extra > 0 ? `<div class="cal-more">+${extra} more</div>` : ''}
         </div>`}
       </div>`;
   }
-  document.getElementById('calendarBody').innerHTML = `<div class="cal-grid">${html}</div>`;
+  document.getElementById('calendarBody').innerHTML = `${jumpHtml}<div class="cal-grid" id="monthGrid">${html}</div>`;
 }
 
 window.selectDay = function(iso){
@@ -1255,16 +1344,98 @@ window.selectDay = function(iso){
 };
 
 function renderDayPanel(){
-  if(!selectedDay){ document.getElementById('dayPanel').innerHTML = ''; return; }
+  const panel = document.getElementById('dayPanel');
+  if(!selectedDay){ panel.innerHTML = ''; return; }
   const dayEntries = entriesOn(selectedDay);
-  const head = `
+  let head;
+  if(calMode === 'monthly'){
+    // Yeniden cizimde yazilmakta olan metin ve imlec kaybolmasin
+    const old = document.getElementById('quickAddInput');
+    const keepValue = (old && old.dataset.iso === selectedDay) ? old.value : '';
+    const keepFocus = !!old && document.activeElement === old && old.dataset.iso === selectedDay;
+    const [y, m, d] = selectedDay.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const title = `${DOW_SHORT[(dt.getDay()+6)%7]}, ${d} ${MONTH_NAMES[m-1]} ${y} — ${dayEntries.length} ${dayEntries.length === 1 ? 'entry' : 'entries'}`;
+    head = `
+      <h3 class="day-panel-title">${title}</h3>
+      <div class="quick-add">
+        <input type="text" id="quickAddInput" data-iso="${selectedDay}" autocomplete="off" placeholder="Add entry for ${d} ${MONTH_SHORT[m-1]}" value="${escapeAttr(keepValue)}">
+        <button type="button" class="btn btn-primary" id="quickAddBtn" data-action="quick-add">Add</button>
+      </div>
+      <div class="quick-add-error" id="quickAddError" style="display:none;"></div>`;
+    const body = dayEntries.length
+      ? `<div class="result-list">${dayEntries.map(e => entryRowHtml(e, null)).join('')}</div>`
+      : `<div class="empty">No entries for this date.</div>`;
+    panel.innerHTML = head + body;
+    if(keepFocus){
+      const el = document.getElementById('quickAddInput');
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+    return;
+  }
+  head = `
     <div class="day-panel-head">
       <button class="btn btn-primary" onclick="addForDay('${selectedDay}')">+ Add entry for this day</button>
     </div>`;
   const body = dayEntries.length
     ? `<div class="result-list">${dayEntries.map(e => entryRowHtml(e, null)).join('')}</div>`
     : `<div class="empty">No entries for this date.</div>`;
-  document.getElementById('dayPanel').innerHTML = head + body;
+  panel.innerHTML = head + body;
+}
+
+// Aylik gorunumde secili gune dogrudan kayit ekleme
+let quickAddBusy = false;
+window.quickAddForDay = async function(){
+  const input = document.getElementById('quickAddInput');
+  if(!input || quickAddBusy) return;
+  const text = input.value.replace(/\s+/g, ' ').trim();
+  if(!text){ input.focus(); return; }
+  const iso = input.dataset.iso;
+  quickAddBusy = true;
+  const btn = document.getElementById('quickAddBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving...'; }
+  const entry = { id: newId(), tarih: iso, metin: text };
+  entries.push(entry);
+  const result = await apiSaveEntry(entry);
+  quickAddBusy = false;
+  if(!result || result.status !== 'ok'){
+    entries = entries.filter(e => e.id !== entry.id);
+    render();
+    const again = document.getElementById('quickAddInput');
+    if(again && again.dataset.iso === iso && !again.value) again.value = text;
+    const err = document.getElementById('quickAddError');
+    if(err){ err.textContent = 'Could not save — check your connection and try again.'; err.style.display = 'block'; }
+    return;
+  }
+  const cur = document.getElementById('quickAddInput');
+  if(cur && cur.dataset.iso === iso) cur.value = '';
+  render();
+  const next = document.getElementById('quickAddInput');
+  if(next && next.dataset.iso === iso) next.focus();
+};
+document.addEventListener('keydown', function(evt){
+  if(evt.key === 'Enter' && evt.target && evt.target.id === 'quickAddInput'){
+    evt.preventDefault();
+    window.quickAddForDay();
+  }
+});
+
+// Aylik takvimde saga/sola kaydirarak ay degistirme
+function setupMonthSwipe(){
+  const body = document.getElementById('calendarBody');
+  let sx = 0, sy = 0, tracking = false;
+  body.addEventListener('touchstart', evt => {
+    tracking = calMode === 'monthly' && !!evt.target.closest('#monthGrid') && evt.touches.length === 1;
+    if(tracking){ sx = evt.touches[0].clientX; sy = evt.touches[0].clientY; }
+  }, { passive: true });
+  body.addEventListener('touchend', evt => {
+    if(!tracking) return;
+    tracking = false;
+    const t = evt.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) navPeriod(dx < 0 ? 1 : -1);
+  }, { passive: true });
 }
 
 // ============================================================
@@ -1844,6 +2015,7 @@ function init(){
 
   setupVoiceButton('mainMicBtn', 'mainInput');
   setupDocPanel();
+  setupMonthSwipe();
   document.getElementById('docFilterToggle').addEventListener('click', () => {
     docsOnly = !docsOnly;
     document.getElementById('docFilterToggle').classList.toggle('active', docsOnly);
