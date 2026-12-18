@@ -73,6 +73,14 @@
   .input-card{background:linear-gradient(180deg, var(--amber-bg) 0%, var(--panel) 130px); border:1px solid var(--line); border-top:4px solid var(--amber); border-radius:var(--radius); padding:18px; margin-bottom:16px; box-shadow:var(--shadow-md);}
   .input-card-head{font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; font-weight:700; display:flex; align-items:center; gap:7px;}
   .input-card-head::before{content:'✎'; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:var(--amber-bg); color:var(--amber); font-size:12px; flex:none;}
+  .info-btn{flex:none; width:22px; height:22px; border-radius:50%; border:none; background:var(--line-strong); color:var(--ink-soft); font-size:12px; font-weight:700; font-style:italic; font-family:Georgia,serif; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0;}
+  .info-btn.active{background:var(--navy); color:#fff;}
+  .input-help{display:none; font-size:12.5px; line-height:1.5; color:var(--ink-soft); margin:-2px 0 10px;}
+  .input-help.show{display:block;}
+  .input-card.doc-open .input-form, .input-card.doc-open .input-card-head, .input-card.doc-open .input-help{display:none;}
+  .input-card.doc-open .doc-panel{margin-top:0;}
+  .doc-field-label{font-size:12.5px; font-weight:700; color:var(--ink); margin:0 0 3px;}
+  .doc-field-hint{font-size:12px; color:var(--ink-soft); margin:0 0 7px; line-height:1.45;}
   .input-form{display:flex; flex-direction:column; gap:10px;}
   .input-form textarea{width:100%; min-height:100px; font-family:'Inter',sans-serif; font-size:14.5px; padding:13px 14px; border:1.5px solid var(--line-strong); border-radius:10px; background:var(--bg); color:var(--ink); resize:vertical; line-height:1.65;}
   .input-form textarea:focus{outline:none; border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-bg);}
@@ -402,8 +410,10 @@
 
   <div class="input-card" id="inputCard">
     <div class="input-card-head" id="inputCardHead">
-      <span>Enter here — each line becomes a separate entry, dates like "tomorrow", "this Friday", "next Tuesday" are detected automatically</span>
+      <span id="inputCardTitle">Enter here</span>
+      <button type="button" class="info-btn" id="inputHelpToggle" aria-label="How entries work" aria-expanded="false">i</button>
     </div>
+    <div class="input-help" id="inputHelp">Each line becomes a separate entry. Dates like "tomorrow", "this Friday", "next Tuesday" are detected automatically.</div>
     <form class="input-form" onsubmit="return handleParseInput(event)">
       <textarea id="mainInput" placeholder="e.g.&#10;Apple hill davud 2 kisi parapet de calisiyor block 1&#10;1067 mississauga beton slab 2 kisi&#10;25 mabelle epoxy icin izzet 3 kisi yarim gun calisdi"></textarea>
       <div class="input-actions">
@@ -424,8 +434,10 @@
       <input type="file" id="docFileInput" accept="image/*,video/*,application/pdf" multiple hidden>
       <div class="doc-items" id="docItems"></div>
       <label class="doc-combine" id="docCombineWrap"><input type="checkbox" id="docCombine"><span>Combine photos into one PDF</span></label>
+      <div class="doc-field-label">Document name</div>
+      <div class="doc-field-hint">This is the entry text, and what you type in Search to find it later. Write site + what it is.</div>
       <div class="doc-desc-row">
-        <input type="text" id="docDesc" autocomplete="off" placeholder="Yogurtcu sandwich panel fatura 4700">
+        <input type="text" id="docDesc" autocomplete="off" placeholder="Apple Hill daire listesi">
         <button type="button" class="mic-btn" id="docMicBtn"><span class="dot"></span>Speak</button>
       </div>
       <div class="doc-date-row"><span>Date</span><input type="date" id="docDate"></div>
@@ -439,7 +451,7 @@
     <div id="inputPreview"></div>
   </div>
 
-  <div class="search-card">
+  <div class="search-card" id="searchCard">
     <div class="search-row">
       <div class="search-input-wrap">
         <input type="text" id="searchInput" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder='Search: 25 mabelle  ·  "no work" exact  ·  tony, izzet = or'>
@@ -1506,7 +1518,7 @@ function renderDocItems(){
     }else{
       const k = document.createElement('div'); k.className = 'doc-kind'; k.textContent = ATT_LABEL[it.kind].toUpperCase(); row.appendChild(k);
     }
-    const name = document.createElement('div'); name.className = 'doc-name'; name.textContent = it.file.name || ATT_LABEL[it.kind]; row.appendChild(name);
+    const name = document.createElement('div'); name.className = 'doc-name'; name.textContent = it.label; row.appendChild(name);
     const size = document.createElement('div'); size.className = 'doc-size'; size.textContent = fmtBytes(it.file.size); row.appendChild(size);
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'doc-remove'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove');
     rm.disabled = docBusy;
@@ -1514,6 +1526,8 @@ function renderDocItems(){
       if(docBusy) return;
       if(it.thumb) URL.revokeObjectURL(it.thumb);
       docItems = docItems.filter(x => x !== it);
+      const counts = {};
+      docItems.forEach(x => { if(x.kind === 'IMG' || x.kind === 'VID'){ counts[x.kind] = (counts[x.kind] || 0) + 1; x.label = `${ATT_LABEL[x.kind]} ${counts[x.kind]}`; } });
       renderDocItems();
     });
     row.appendChild(rm);
@@ -1528,7 +1542,9 @@ function addDocFiles(fileList){
     if(!file || !file.size) return;
     if(file.size > DOC_MAX_BYTES){ tooBig.push(file.name); return; }
     const kind = docKindOf(file);
-    docItems.push({ id: 'f' + (++docSeq), file, kind, thumb: kind === 'IMG' ? URL.createObjectURL(file) : null });
+    const sameKind = docItems.filter(x => x.kind === kind).length + 1;
+    const label = (kind === 'IMG' || kind === 'VID') ? `${ATT_LABEL[kind]} ${sameKind}` : (file.name || ATT_LABEL[kind]);
+    docItems.push({ id: 'f' + (++docSeq), file, kind, label, thumb: kind === 'IMG' ? URL.createObjectURL(file) : null });
   });
   renderDocItems();
   docSetStatus(tooBig.length ? `Too large (over 500 MB), not added: ${tooBig.join(', ')}` : '', tooBig.length > 0);
@@ -1546,6 +1562,19 @@ function resetDocPanel(){
   renderDocItems();
 }
 function setDocPanelOpen(open){
+  document.getElementById('inputCard').classList.toggle('doc-open', open);
+  document.getElementById('searchCard').style.display = open ? 'none' : '';
+  if(open){
+    if(activeVoiceStop) activeVoiceStop();
+    // Ana kutuya tek satir yazilmissa onu evrak adina tasi - iki kutuya ayri ayri yazmak gerekmesin
+    const main = document.getElementById('mainInput'), desc = document.getElementById('docDesc');
+    const typed = main.value.trim();
+    if(typed && !typed.includes('\n') && !desc.value.trim()){
+      desc.value = typed;
+      main.value = '';
+      desc.dispatchEvent(new Event('input'));
+    }
+  }
   document.getElementById('docPanel').classList.toggle('open', open);
   document.getElementById('docBtn').classList.toggle('active', open);
   if(open && !DOCS_API_URL) docSetStatus('Document storage is not connected yet — documents cannot be saved.', true);
@@ -1751,6 +1780,12 @@ async function saveDocument(){
 }
 
 function setupDocPanel(){
+  document.getElementById('inputHelpToggle').addEventListener('click', () => {
+    const on = document.getElementById('inputHelp').classList.toggle('show');
+    const b = document.getElementById('inputHelpToggle');
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
   document.getElementById('docBtn').addEventListener('click', () => {
     if(docBusy) return;
     const willOpen = !document.getElementById('docPanel').classList.contains('open');
@@ -1768,7 +1803,14 @@ function setupDocPanel(){
     const d = extractDateOnly(document.getElementById('docDesc').value);
     document.getElementById('docDate').value = d || toISODate(new Date());
   });
-  document.getElementById('docCancel').addEventListener('click', () => { if(docBusy) return; resetDocPanel(); setDocPanelOpen(false); });
+  document.getElementById('docCancel').addEventListener('click', () => {
+    if(docBusy) return;
+    // Vazgecilirse yazilan ad kaybolmasin: ana kutu bossa oraya geri koy
+    const main = document.getElementById('mainInput'), typed = document.getElementById('docDesc').value.trim();
+    if(typed && !main.value.trim()) main.value = typed;
+    resetDocPanel();
+    setDocPanelOpen(false);
+  });
   document.getElementById('docSave').addEventListener('click', saveDocument);
   window.addEventListener('beforeunload', evt => { if(docBusy){ evt.preventDefault(); evt.returnValue = ''; } });
   setupVoiceButton('docMicBtn', 'docDesc');
