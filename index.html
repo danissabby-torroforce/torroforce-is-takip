@@ -48,6 +48,52 @@
   .head h1{font-family:'Oswald',sans-serif; font-weight:600; font-size:30px; letter-spacing:.3px; margin:0 0 4px; position:relative; display:inline-block;}
   .head h1::after{content:''; position:absolute; left:0; bottom:-6px; width:38px; height:4px; border-radius:3px; background:var(--amber);}
   .head p{margin:10px 0 0; color:var(--ink-soft); font-size:15px;}
+  .wx-strip{margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; box-shadow:var(--shadow-sm);}
+  .wx-strip:empty{display:none;}
+  .wx-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; font-size:12.5px;}
+  .wx-date{font-weight:700; color:var(--ink);}
+  .wx-place{background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--ink-soft); cursor:pointer;}
+  .wx-kind{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--ink-faint); flex:none;}
+  .wx-slots{display:grid; grid-template-columns:repeat(3,1fr); gap:7px;}
+  .wx-slot{background:var(--bg); border-radius:8px; padding:7px 4px 6px; text-align:center;}
+  .wx-slot-name{font-size:11px; font-weight:600; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.3px;}
+  .wx-icon{font-size:20px; line-height:1.3;}
+  .wx-temp{font-family:'Oswald',sans-serif; font-size:19px; font-weight:600; color:var(--ink); line-height:1.15;}
+  .wx-desc{font-size:11px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .wx-foot{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:8px; font-size:12px; color:var(--ink-soft);}
+  .wx-flag{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--amber-bg); color:var(--amber);}
+  .wx-msg{font-size:12.5px; color:var(--ink-faint); padding:4px 0;}
+  .wx-holiday{font-size:12px; font-weight:700; color:var(--danger); margin:-4px 0 8px;}
+  .wx-extra{display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:6px; font-size:12px; color:var(--ink-soft);}
+  .wx-sub{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--ink-faint); margin:10px 0 6px;}
+  .wx-sub span{font-weight:500; text-transform:none; letter-spacing:0; margin-left:6px;}
+  .wx-days{display:grid; grid-template-columns:repeat(6,1fr); gap:5px;}
+  .wx-day{display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 1px; border:1px solid var(--line); border-radius:8px; background:var(--bg); cursor:pointer; font-family:'Inter',sans-serif; color:var(--ink);}
+  .wx-day.active{border-color:var(--navy); box-shadow:0 0 0 1px var(--navy);}
+  .wx-day-dow{font-size:10.5px; font-weight:600; color:var(--ink-soft); white-space:nowrap;}
+  .wx-day.holiday .wx-day-dow{color:var(--danger);}
+  .wx-day-icon{font-size:17px; line-height:1.3;}
+  .wx-day-hi{font-size:13px; font-weight:700;}
+  .wx-day-lo{font-size:11.5px; color:var(--ink-faint);}
+  .wx-alerts{display:flex; flex-direction:column; gap:4px;}
+  .wx-alert{font-size:12.5px; color:var(--ink); background:var(--amber-bg); border-radius:7px; padding:5px 9px;}
+  .wx-alert b{color:var(--amber); margin-right:6px;}
+  .wx-toggle{display:block; width:100%; margin-top:8px; padding:5px 0 0; border:none; border-top:1px solid var(--line); background:none; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--ink-soft); cursor:pointer; text-align:center;}
+  .hol-banner{margin:0 0 14px; padding:10px 12px; border-radius:var(--radius); background:var(--danger-bg); border:1px solid var(--danger); color:var(--ink);}
+  .hol-title{font-size:13.5px; font-weight:700; color:var(--danger);}
+  .hol-range{font-size:13px; font-weight:600; margin-top:2px;}
+  .hol-names{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .hol-tag{font-family:'Inter',sans-serif; font-size:11.5px; font-weight:700; color:var(--danger); background:var(--danger-bg); padding:2px 8px; border-radius:999px; margin-left:6px; white-space:nowrap;}
+  .wx-holiday.obs, .cal-holiday.obs, .month-holidays.obs b{color:#7c4ddb;}
+  .hol-tag.obs{color:#7c4ddb; background:rgba(124,77,219,.13);}
+  .cal-dot.obs{background:#7c4ddb;}
+  .wx-day.observance .wx-day-dow{color:#7c4ddb;}
+  .month-holidays + .month-holidays{margin-top:-10px;}
+  .cal-day.holiday .num{color:var(--danger);}
+  .cal-holiday{font-size:10px; font-weight:700; color:var(--danger); line-height:1.25;}
+  .month-holidays{font-size:12.5px; color:var(--ink-soft); margin:-6px 0 14px;}
+  .month-holidays b{color:var(--danger); margin-right:6px;}
+  .wx-retry{cursor:pointer; text-decoration:underline;}
   .head-tag{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--navy-ink); background:var(--navy); border:1px solid var(--navy); border-radius:14px; padding:7px 18px; box-shadow:var(--shadow-md); letter-spacing:.3px; display:flex; flex-direction:column; align-items:center; line-height:1.35; text-align:center;}
   .head-tag .tag-date{font-size:14.5px;}
   .head-tag .tag-day{font-size:11px; font-weight:600; opacity:.82; text-transform:uppercase; letter-spacing:.6px;}
@@ -75,7 +121,8 @@
   .input-card-head::before{content:'✎'; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:var(--amber-bg); color:var(--amber); font-size:12px; flex:none;}
   .info-btn{flex:none; width:22px; height:22px; border-radius:50%; border:none; background:var(--line-strong); color:var(--ink-soft); font-size:12px; font-weight:700; font-style:italic; font-family:Georgia,serif; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0;}
   .info-btn.active{background:var(--navy); color:#fff;}
-  .input-help{display:none; font-size:12.5px; line-height:1.5; color:var(--ink-soft); margin:-2px 0 10px;}
+  .input-help{display:none; font-size:12.5px; line-height:1.5; color:var(--ink-soft); margin:10px 0 0;}
+  .input-actions .info-btn{align-self:center; width:26px; height:26px; font-size:13px;}
   .input-help.show{display:block;}
   .input-card.doc-open .input-form, .input-card.doc-open .input-card-head, .input-card.doc-open .input-help{display:none;}
   .input-card.doc-open .doc-panel{margin-top:0;}
@@ -346,6 +393,8 @@
     .cal-day.today .num{background:var(--amber); color:var(--amber-ink);}
     .cal-day.today.selected .num{box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--amber);}
     .cal-day-items{display:none;}
+    .cal-holiday{display:none;}
+    .cal-day.holiday .num{color:var(--danger);}
     .cal-dots{display:flex; gap:3px; height:6px; align-items:center;}
     .cal-dot{width:6px; height:6px; border-radius:50%; background:var(--accent-strip);}
     .cal-dot.doc{background:var(--amber);}
@@ -411,23 +460,22 @@
         <span class="head-tag" id="todayTag"></span>
       </div>
     </div>
-    <p>Track site, office, and personal work in one place</p>
+    <div class="wx-strip" id="weatherStrip" aria-live="polite"></div>
   </div>
 
+  <div id="holidayBanner"></div>
+
   <div class="input-card" id="inputCard">
-    <div class="input-card-head" id="inputCardHead">
-      <span id="inputCardTitle">Enter here</span>
-      <button type="button" class="info-btn" id="inputHelpToggle" aria-label="How entries work" aria-expanded="false">i</button>
-    </div>
-    <div class="input-help" id="inputHelp">Each line becomes a separate entry. Dates like "tomorrow", "this Friday", "next Tuesday" are detected automatically.</div>
     <form class="input-form" onsubmit="return handleParseInput(event)">
       <textarea id="mainInput" placeholder="e.g.&#10;Apple hill davud 2 kisi parapet de calisiyor block 1&#10;1067 mississauga beton slab 2 kisi&#10;25 mabelle epoxy icin izzet 3 kisi yarim gun calisdi"></textarea>
       <div class="input-actions">
         <button type="button" class="mic-btn" id="mainMicBtn"><span class="dot"></span>Speak</button>
         <button type="button" class="doc-btn" id="docBtn">📎 Document</button>
+        <button type="button" class="info-btn" id="inputHelpToggle" aria-label="How entries work" aria-expanded="false">i</button>
         <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
+    <div class="input-help" id="inputHelp">Each line becomes a separate entry. Dates like "tomorrow", "this Friday", "next Tuesday" are detected automatically.</div>
     <div class="doc-panel" id="docPanel">
       <div class="doc-panel-title">New document</div>
       <div class="doc-pick-row">
@@ -1275,6 +1323,7 @@ function renderCalendar(){
     renderMonthlyGrid();
   }
   renderDayPanel();
+  updateWeather(selectedDay);
 }
 
 function weekItemHtml(e){
@@ -1370,6 +1419,7 @@ function renderMonthlyGrid(){
     </div>
     <div class="month-chips">${chips}</div>`;
 
+  const monthHolidays = [], monthObservances = [];
   let html = DOW_SHORT.map((d, i) => `<div class="cal-dow${i >= 5 ? ' weekend' : ''}"><span class="dow-full">${d}</span><span class="dow-one">${d[0]}</span></div>`).join('');
   for(let i=0;i<cellCount;i++){
     const d = new Date(gridStart);
@@ -1384,6 +1434,10 @@ function renderMonthlyGrid(){
     if(i % 7 >= 5) cls.push('weekend');
     if(iso === todayIso) cls.push('today');
     if(iso === selectedDay) cls.push('selected');
+    const hol = holidayName(iso);
+    if(hol){ cls.push('holiday'); monthHolidays.push(`${d.getDate()} ${escapeHtml(hol)}`); }
+    const obs = observanceNames(iso);
+    if(obs.length){ cls.push('observance'); monthObservances.push(`${d.getDate()} ${escapeHtml(obs.join(' / '))}`); }
     const visible = dayEntries.slice(0, MONTH_ITEM_LIMIT);
     const extra = dayEntries.length - visible.length;
     const hasDoc = dayEntries.some(e => splitEntryText(e.metin).atts.length > 0);
@@ -1391,14 +1445,18 @@ function renderMonthlyGrid(){
     html += `
       <div class="${cls.join(' ')}" data-action="select-day" data-iso="${iso}">
         <div class="num">${d.getDate()}</div>
-        <div class="cal-dots">${hasPlain ? '<span class="cal-dot"></span>' : ''}${hasDoc ? '<span class="cal-dot doc"></span>' : ''}</div>
+        ${hol ? `<div class="cal-holiday">${escapeHtml(hol)}</div>` : ''}
+        ${obs.length ? `<div class="cal-holiday obs">${escapeHtml(obs.join(' / '))}</div>` : ''}
+        <div class="cal-dots">${obs.length ? '<span class="cal-dot obs"></span>' : ''}${hasPlain ? '<span class="cal-dot"></span>' : ''}${hasDoc ? '<span class="cal-dot doc"></span>' : ''}</div>
         ${dayEntries.length === 0 ? '' : `<div class="cal-day-items">
           ${visible.map(e => { const mp = splitEntryText(e.metin); return `<div class="cal-item">${mp.atts.length ? '📎 ' : ''}${escapeHtml(mp.text)}</div>`; }).join('')}
           ${extra > 0 ? `<div class="cal-more">+${extra} more</div>` : ''}
         </div>`}
       </div>`;
   }
-  document.getElementById('calendarBody').innerHTML = `${jumpHtml}<div class="cal-grid" id="monthGrid">${html}</div>`;
+  const holHtml = (monthHolidays.length ? `<div class="month-holidays"><b>Holidays</b> ${monthHolidays.join(' · ')}</div>` : '')
+    + (monthObservances.length ? `<div class="month-holidays obs"><b>Observances</b> ${monthObservances.join(' · ')}</div>` : '');
+  document.getElementById('calendarBody').innerHTML = `${jumpHtml}<div class="cal-grid" id="monthGrid">${html}</div>${holHtml}`;
 }
 
 window.selectDay = function(iso){
@@ -1418,7 +1476,8 @@ function renderDayPanel(){
     const keepFocus = !!old && document.activeElement === old && old.dataset.iso === selectedDay;
     const [y, m, d] = selectedDay.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
-    const title = `${DOW_SHORT[(dt.getDay()+6)%7]}, ${d} ${MONTH_NAMES[m-1]} ${y} — ${dayEntries.length} ${dayEntries.length === 1 ? 'entry' : 'entries'}`;
+    const holTitle = holidayName(selectedDay);
+    const title = `${DOW_SHORT[(dt.getDay()+6)%7]}, ${d} ${MONTH_NAMES[m-1]} ${y} — ${dayEntries.length} ${dayEntries.length === 1 ? 'entry' : 'entries'}${holTitle ? ` <span class="hol-tag">${escapeHtml(holTitle)}</span>` : ''}${observanceNames(selectedDay).map(n => ` <span class="hol-tag obs">${escapeHtml(n)}</span>`).join('')}`;
     head = `
       <h3 class="day-panel-title">${title}</h3>
       <div class="quick-add">
@@ -2004,10 +2063,372 @@ function setupVoiceButton(btnRef, targetRef, opts){
 }
 
 // ============================================================
+// Resmi tatiller (Ontario) ve uzun hafta sonu uyarisi
+// ============================================================
+function easterSunday(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+function nthWeekday(y, month, dow, n){   // dow: 1 = Pazartesi
+  const first = new Date(y, month, 1);
+  const shift = (dow - first.getDay() + 7) % 7;
+  return new Date(y, month, 1 + shift + (n - 1) * 7);
+}
+const holidayCache = {};
+function holidaysOfYear(y){
+  if(holidayCache[y]) return holidayCache[y];
+  const map = {};
+  const put = (dt, name) => { map[toISODate(dt)] = name; };
+  const easter = easterSunday(y);
+  const goodFriday = new Date(easter); goodFriday.setDate(easter.getDate() - 2);
+  const may25 = new Date(y, 4, 25);
+  const victoria = new Date(y, 4, 25 - (((may25.getDay() + 6) % 7) || 7)); // 25 Mayis'tan onceki Pazartesi
+  const fixed = [[new Date(y, 0, 1), "New Year's Day"], [new Date(y, 6, 1), 'Canada Day'], [new Date(y, 11, 25), 'Christmas Day'], [new Date(y, 11, 26), 'Boxing Day']];
+  fixed.forEach(([dt, name]) => put(dt, name));
+  put(nthWeekday(y, 1, 1, 3), 'Family Day');
+  put(goodFriday, 'Good Friday');
+  put(victoria, 'Victoria Day');
+  put(nthWeekday(y, 7, 1, 1), 'Civic Holiday');
+  put(nthWeekday(y, 8, 1, 1), 'Labour Day');
+  put(nthWeekday(y, 9, 1, 2), 'Thanksgiving');
+  // Hafta sonuna denk gelen sabit tatil: izleyen ilk bos is gunu "observed"
+  fixed.forEach(([dt, name]) => {
+    if(dt.getDay() !== 0 && dt.getDay() !== 6) return;
+    const o = new Date(dt);
+    do{ o.setDate(o.getDate() + 1); }while(o.getDay() === 0 || o.getDay() === 6 || map[toISODate(o)]);
+    if(o.getFullYear() === y) put(o, name + ' (observed)');
+  });
+  holidayCache[y] = map;
+  return map;
+}
+// Dini / kulturel gunler: resmi tatil DEGIL, uzun hafta sonu hesabina girmez.
+// Ay takvimine bagli olanlar (Ramazan, bayramlar, Holi, Diwali) kuralla hesaplanamadigi icin tablodan okunur.
+const OBSERVANCE_TABLE = {
+  '2026-02-18': 'Ramadan begins', '2026-03-20': 'Eid al-Fitr', '2026-05-27': 'Eid al-Adha',
+  '2026-03-04': 'Holi', '2026-04-14': 'Vaisakhi', '2026-11-08': 'Diwali',
+  '2027-02-08': 'Ramadan begins (expected)', '2027-03-09': 'Eid al-Fitr (expected)', '2027-05-16': 'Eid al-Adha (expected)',
+  '2027-03-22': 'Holi', '2027-04-14': 'Vaisakhi', '2027-10-29': 'Diwali'
+};
+function orthodoxEaster(y){
+  const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  const month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  const dt = new Date(y, month - 1, day);
+  dt.setDate(dt.getDate() + 13);   // Julian -> Gregorian (1900-2099)
+  return dt;
+}
+const observanceCache = {};
+function observancesOfYear(y){
+  if(observanceCache[y]) return observanceCache[y];
+  const map = {};
+  const add = (dt, name) => { const k = toISODate(dt); (map[k] = map[k] || []).push(name); };
+  const easter = easterSunday(y);
+  const easterMon = new Date(easter); easterMon.setDate(easter.getDate() + 1);
+  add(easter, 'Easter Sunday');
+  add(easterMon, 'Easter Monday');
+  add(new Date(y, 0, 7), 'Orthodox Christmas');
+  const oe = orthodoxEaster(y);
+  if(toISODate(oe) !== toISODate(easter)) add(oe, 'Orthodox Easter');
+  Object.keys(OBSERVANCE_TABLE).forEach(k => { if(k.startsWith(y + '-')) (map[k] = map[k] || []).push(OBSERVANCE_TABLE[k]); });
+  observanceCache[y] = map;
+  return map;
+}
+function observanceNames(iso){
+  if(!iso) return [];
+  return observancesOfYear(parseInt(iso.slice(0, 4), 10))[iso] || [];
+}
+function holidayName(iso){
+  if(!iso) return '';
+  const y = parseInt(iso.slice(0, 4), 10);
+  let name = holidaysOfYear(y)[iso] || '';
+  // 1 Ocak hafta sonuna gelirse "observed" gunu ayni yilda kalir; onceki yildan tasan yok
+  return name;
+}
+function isDayOff(dt){
+  return dt.getDay() === 0 || dt.getDay() === 6 || !!holidayName(toISODate(dt));
+}
+// Bugunden itibaren ilk hafta ici tatili ve onu iceren kesintisiz tatil blogunu bul
+function nextHolidayBlock(){
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for(let i = 0; i <= 21; i++){
+    const dt = new Date(today); dt.setDate(today.getDate() + i);
+    if(dt.getDay() === 0 || dt.getDay() === 6 || !holidayName(toISODate(dt))) continue;
+    const start = new Date(dt), end = new Date(dt);
+    while(true){ const p = new Date(start); p.setDate(p.getDate() - 1); if(!isDayOff(p)) break; start.setTime(p.getTime()); }
+    while(true){ const n = new Date(end); n.setDate(n.getDate() + 1); if(!isDayOff(n)) break; end.setTime(n.getTime()); }
+    const names = [];
+    for(let c = new Date(start); c <= end; c.setDate(c.getDate() + 1)){
+      const nm = holidayName(toISODate(c));
+      if(nm) names.push({ dt: new Date(c), name: nm });
+    }
+    return { holiday: dt, start, end, names, days: Math.round((end - start) / 86400000) + 1, inDays: Math.round((start - today) / 86400000) };
+  }
+  return null;
+}
+function fmtShortDay(dt){
+  const dow = DOW_SHORT[(dt.getDay()+6)%7];
+  return `${dow[0]}${dow.slice(1).toLowerCase()} ${dt.getDate()} ${MONTH_SHORT[dt.getMonth()]}`;
+}
+function renderHolidayBanner(){
+  const el = document.getElementById('holidayBanner');
+  if(!el) return;
+  const b = nextHolidayBlock();
+  if(!b){ el.innerHTML = ''; return; }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  // Uyari, tatilin oldugu haftadan onceki haftanin Pazartesi gununden itibaren gorunur
+  const showFrom = startOfWeekMon(b.holiday); showFrom.setDate(showFrom.getDate() - 7);
+  if(today < showFrom){ el.innerHTML = ''; return; }
+  const title = b.days >= 3 ? 'Long weekend' : 'Holiday';
+  const when = b.inDays <= 0 ? 'now' : b.inDays === 1 ? 'starts tomorrow' : `in ${b.inDays} days`;
+  const range = b.days >= 2 ? `${fmtShortDay(b.start)} – ${fmtShortDay(b.end)} · ${b.days} days off` : fmtShortDay(b.start);
+  el.innerHTML = `<div class="hol-banner"><div class="hol-title">${title} ${when}</div><div class="hol-range">${range}</div><div class="hol-names">${b.names.map(n => `${fmtShortDay(n.dt)}: ${escapeHtml(n.name)}`).join(' · ')}</div></div>`;
+}
+
+// ============================================================
+// Hava durumu seridi (Open-Meteo). Secili gunun sabah / oglen / aksam degerleri.
+// Gecmis gunler servisin gecmis verisinden okunur; Sheet'e hicbir sey yazilmaz.
+// ============================================================
+const WX_DEFAULT = { lat: 43.65, lon: -79.38, label: 'Toronto' };
+const WX_SLOTS = [['Morning', 8], ['Noon', 12], ['Evening', 17]];
+let wxPlace = null;          // {lat, lon, label}
+let wxShownKey = '';
+const wxMem = new Map();     // key -> {at, data}
+
+function wxCodeInfo(code){
+  if(code === 0) return ['☀️', 'Clear'];
+  if(code === 1) return ['🌤️', 'Mostly clear'];
+  if(code === 2) return ['⛅', 'Partly cloudy'];
+  if(code === 3) return ['☁️', 'Cloudy'];
+  if(code === 45 || code === 48) return ['🌫️', 'Fog'];
+  if(code >= 51 && code <= 55) return ['🌦️', 'Drizzle'];
+  if(code === 56 || code === 57 || code === 66 || code === 67) return ['🌧️', 'Freezing rain'];
+  if(code >= 61 && code <= 65) return ['🌧️', 'Rain'];
+  if(code >= 71 && code <= 77) return ['🌨️', 'Snow'];
+  if(code >= 80 && code <= 82) return ['🌦️', 'Showers'];
+  if(code === 85 || code === 86) return ['🌨️', 'Snow showers'];
+  if(code >= 95) return ['⛈️', 'Thunderstorm'];
+  return ['•', '—'];
+}
+function wxLoadPlace(){
+  try{
+    const p = JSON.parse(localStorage.getItem('wxPlace') || 'null');
+    if(p && typeof p.lat === 'number' && typeof p.lon === 'number') return { lat: p.lat, lon: p.lon, label: 'Your location' };
+  }catch(e){}
+  return null;
+}
+function wxRequestLocation(){
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos => {
+    // ~1 km hassasiyet yeterli; tam konum gonderilmez
+    const lat = Math.round(pos.coords.latitude * 100) / 100, lon = Math.round(pos.coords.longitude * 100) / 100;
+    const changed = !wxPlace || wxPlace.label !== 'Your location' || wxPlace.lat !== lat || wxPlace.lon !== lon;
+    wxPlace = { lat, lon, label: 'Your location' };
+    try{ localStorage.setItem('wxPlace', JSON.stringify({ lat, lon })); }catch(e){}
+    if(changed){ wxShownKey = ''; updateWeather(selectedDay); }
+  }, () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 });
+}
+function wxDayDiff(iso){
+  const [y, m, d] = iso.split('-').map(Number);
+  const now = new Date();
+  return Math.round((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+}
+async function wxFetch(iso, place){
+  const key = `${iso}|${place.lat}|${place.lon}`;
+  const diff = wxDayDiff(iso);
+  const hit = wxMem.get(key);
+  // Gecmis gun degismez; bugun ve gelecek icin 30 dakikada bir yenile
+  if(hit && (diff < 0 || Date.now() - hit.at < 30 * 60000)) return hit.data;
+  if(diff < 0){
+    try{
+      const saved = JSON.parse(localStorage.getItem('wx2:' + key) || 'null');
+      if(saved){ wxMem.set(key, { at: Date.now(), data: saved }); return saved; }
+    }catch(e){}
+  }
+  const host = diff < -90 ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast';
+  const url = `${host}?latitude=${place.lat}&longitude=${place.lon}&start_date=${iso}&end_date=${iso}`
+    + '&hourly=temperature_2m,weather_code'
+    + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,weather_code,apparent_temperature_min,wind_gusts_10m_max,snowfall_sum,sunrise,sunset'
+    + (diff < -90 ? '' : ',precipitation_probability_max') + '&timezone=auto';
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('weather ' + res.status);
+  const j = await res.json();
+  const h = j.hourly || {}, dl = j.daily || {};
+  const at = hour => {
+    const i = (h.time || []).indexOf(`${iso}T${String(hour).padStart(2, '0')}:00`);
+    if(i < 0 || h.temperature_2m[i] === null || h.temperature_2m[i] === undefined) return null;
+    return { t: h.temperature_2m[i], code: h.weather_code ? h.weather_code[i] : null };
+  };
+  const first = arr => (arr && arr.length && arr[0] !== null && arr[0] !== undefined) ? arr[0] : null;
+  const data = {
+    slots: WX_SLOTS.map(([name, hour]) => ({ name, v: at(hour) })),
+    hi: first(dl.temperature_2m_max), lo: first(dl.temperature_2m_min),
+    rain: first(dl.precipitation_sum), wind: first(dl.wind_speed_10m_max), code: first(dl.weather_code),
+    feels: first(dl.apparent_temperature_min), gust: first(dl.wind_gusts_10m_max), snow: first(dl.snowfall_sum),
+    prob: first(dl.precipitation_probability_max), rise: first(dl.sunrise), set: first(dl.sunset)
+  };
+  if(!data.slots.some(s => s.v) && data.hi === null) throw new Error('no weather data');
+  wxMem.set(key, { at: Date.now(), data });
+  // Yalnizca en az 2 gun onceki (kesinlesmis) gunleri cihazda sakla
+  if(diff <= -2){ try{ localStorage.setItem('wx2:' + key, JSON.stringify(data)); }catch(e){} }
+  return data;
+}
+// Onumuzdeki gunler (bugunden itibaren 8 gun) - tek istek, 30 dk onbellek
+let wxOutlook = null;   // {key, at, days:[{iso, code, hi, lo, rain, snow, gust, feels}]}
+async function wxFetchOutlook(place){
+  const key = `${place.lat}|${place.lon}|${toISODate(new Date())}`;
+  if(wxOutlook && wxOutlook.key === key && Date.now() - wxOutlook.at < 30 * 60000) return wxOutlook.days;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&forecast_days=8`
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max,apparent_temperature_min&timezone=auto';
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('outlook ' + res.status);
+  const dl = (await res.json()).daily || {};
+  const days = (dl.time || []).map((iso, i) => ({
+    iso, code: dl.weather_code[i], hi: dl.temperature_2m_max[i], lo: dl.temperature_2m_min[i],
+    rain: dl.precipitation_sum[i], snow: dl.snowfall_sum[i], gust: dl.wind_gusts_10m_max[i], feels: dl.apparent_temperature_min[i]
+  }));
+  wxOutlook = { key, at: Date.now(), days };
+  return days;
+}
+// Tahminden hesaplanan is uyarilari (resmi uyari degildir)
+function wxDayAlerts(d){
+  const out = [];
+  if(d.code === 56 || d.code === 57 || d.code === 66 || d.code === 67) out.push('Freezing rain');
+  if(d.code >= 95) out.push('Thunderstorm');
+  if(d.snow !== null && d.snow !== undefined && d.snow >= 5) out.push(`Snow ${Math.round(d.snow)} cm`);
+  else if(d.rain !== null && d.rain !== undefined && d.rain >= 10) out.push(`Rain ${Math.round(d.rain)} mm`);
+  if(d.gust !== null && d.gust !== undefined && d.gust >= 60) out.push(`Gusts ${Math.round(d.gust)} km/h`);
+  if(d.feels !== null && d.feels !== undefined && d.feels <= -15) out.push(`Feels ${Math.round(d.feels)}°`);
+  return out;
+}
+function wxOutlookHtml(days){
+  const todayIso = toISODate(new Date());
+  const next = days.filter(d => d.iso > todayIso).slice(0, 6);
+  if(!next.length) return '';
+  const chips = next.map(d => {
+    const [y, m, dd] = d.iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, dd);
+    const dow = DOW_SHORT[(dt.getDay()+6)%7];
+    const hol = holidayName(d.iso);
+    const obsN = observanceNames(d.iso);
+    return `<button type="button" class="wx-day${d.iso === selectedDay ? ' active' : ''}${hol ? ' holiday' : (obsN.length ? ' observance' : '')}" data-wx-day="${d.iso}" title="${escapeAttr([hol].concat(obsN).filter(Boolean).join(' · '))}">
+      <span class="wx-day-dow">${dow[0]}${dow.slice(1).toLowerCase()} ${dd}</span><span class="wx-day-icon">${wxCodeInfo(d.code)[0]}</span>
+      <span class="wx-day-hi">${wxTemp(d.hi)}</span><span class="wx-day-lo">${wxTemp(d.lo)}</span></button>`;
+  }).join('');
+  const alerts = [];
+  days.filter(d => d.iso > todayIso).forEach(d => {
+    const a = wxDayAlerts(d);
+    if(!a.length) return;
+    const [y, m, dd] = d.iso.split('-').map(Number);
+    alerts.push(`<div class="wx-alert"><b>${fmtShortDay(new Date(y, m - 1, dd))}</b> ${a.join(' · ')}</div>`);
+  });
+  return `<div class="wx-sub">Next days <span>tap a day to open it</span></div><div class="wx-days">${chips}</div>
+    <div class="wx-sub">Coming up <span>from the forecast, not official alerts</span></div>
+    ${alerts.length ? `<div class="wx-alerts">${alerts.join('')}</div>` : '<div class="wx-msg">No rain, snow, wind or extreme cold warnings in the next 7 days.</div>'}`;
+}
+async function wxLoadOutlook(place){
+  const box = document.getElementById('wxOutlookBox');
+  if(!box) return;
+  try{
+    const days = await wxFetchOutlook(place);
+    const cur = document.getElementById('wxOutlookBox');
+    if(cur) cur.innerHTML = wxOutlookHtml(days);
+  }catch(e){
+    const cur = document.getElementById('wxOutlookBox');
+    if(cur && !cur.innerHTML) cur.innerHTML = '<div class="wx-msg">Forecast for the next days is unavailable.</div>';
+  }
+}
+function wxExpanded(){
+  try{ return localStorage.getItem('wxMore') !== '0'; }catch(e){ return true; }
+}
+function wxClock(isoTime){ return isoTime ? String(isoTime).slice(11, 16) : '—'; }
+function jumpToDay(iso){
+  const [y, m, d] = iso.split('-').map(Number);
+  selectedDay = iso;
+  calAnchor = new Date(y, m - 1, d);
+  renderCalendar();
+}
+function wxTemp(v){ return (v === null || v === undefined) ? '—' : Math.round(v) + '°'; }
+function wxRender(iso, place, state, data){
+  const el = document.getElementById('weatherStrip');
+  if(!el) return;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const diff = wxDayDiff(iso);
+  const kind = diff === 0 ? 'Today' : diff < 0 ? 'Recorded' : 'Forecast';
+  const dowTitle = DOW_SHORT[(dt.getDay()+6)%7];
+  const hol = holidayName(iso);
+  const more = wxExpanded();
+  const head = `<div class="wx-head"><span class="wx-date">${dowTitle[0]}${dowTitle.slice(1).toLowerCase()} ${d} ${MONTH_SHORT[m-1]}${y !== new Date().getFullYear() ? ' ' + y : ''} · <button type="button" class="wx-place" id="wxPlaceBtn" title="Update location">📍 ${escapeHtml(place.label)}</button></span><span class="wx-kind">${kind}</span></div>${hol ? `<div class="wx-holiday">${escapeHtml(hol)}</div>` : ''}${observanceNames(iso).length ? `<div class="wx-holiday obs">${escapeHtml(observanceNames(iso).join(' · '))}</div>` : ''}`;
+  const tail = `<div id="wxOutlookBox" class="wx-outlook"${more ? '' : ' style="display:none;"'}>${(wxOutlook && wxOutlook.days) ? wxOutlookHtml(wxOutlook.days) : ''}</div>
+    <button type="button" class="wx-toggle" id="wxToggle">${more ? 'Hide next days ▴' : 'Next days and warnings ▾'}</button>`;
+  if(state !== 'ok'){
+    const msg = state === 'loading' ? 'Loading weather…' : state === 'far' ? 'No forecast this far ahead yet.' : 'Weather unavailable — tap to retry.';
+    el.innerHTML = head + `<div class="wx-msg${state === 'error' ? ' wx-retry' : ''}"${state === 'error' ? ' id="wxRetry"' : ''}>${msg}</div>` + tail;
+    if(more) wxLoadOutlook(place);
+    return;
+  }
+  const slots = data.slots.map(s => {
+    const info = s.v ? wxCodeInfo(s.v.code) : ['', '—'];
+    return `<div class="wx-slot"><div class="wx-slot-name">${s.name}</div><div class="wx-icon">${info[0]}</div><div class="wx-temp">${s.v ? wxTemp(s.v.t) : '—'}</div><div class="wx-desc">${info[1]}</div></div>`;
+  }).join('');
+  const flags = [];
+  if(data.lo !== null && data.lo < 0) flags.push('Below 0°');
+  if(data.rain !== null && data.rain >= 5) flags.push((data.code >= 71 && data.code <= 77) || data.code === 85 || data.code === 86 ? 'Snow' : 'Wet');
+  if(data.wind !== null && data.wind >= 40) flags.push('Strong wind');
+  el.innerHTML = head + `<div class="wx-slots">${slots}</div>
+    <div class="wx-foot">
+      <span>High ${wxTemp(data.hi)} · Low ${wxTemp(data.lo)}</span>
+      <span>💧 ${data.rain === null ? '—' : (Math.round(data.rain * 10) / 10) + ' mm'}</span>
+      <span>💨 ${data.wind === null ? '—' : Math.round(data.wind) + ' km/h'}</span>
+      ${flags.map(f => `<span class="wx-flag">${f}</span>`).join('')}
+    </div>
+    <div class="wx-extra"${more ? '' : ' style="display:none;"'}>
+      ${data.feels !== null && data.feels !== undefined ? `<span>Feels like ${wxTemp(data.feels)}</span>` : ''}
+      ${data.gust !== null && data.gust !== undefined ? `<span>Gusts ${Math.round(data.gust)} km/h</span>` : ''}
+      ${data.snow ? `<span>Snow ${Math.round(data.snow * 10) / 10} cm</span>` : ''}
+      ${data.prob !== null && data.prob !== undefined ? `<span>Rain chance ${Math.round(data.prob)}%</span>` : ''}
+      ${data.rise ? `<span>Sun ${wxClock(data.rise)}–${wxClock(data.set)}</span>` : ''}
+    </div>` + tail;
+  if(more) wxLoadOutlook(place);
+}
+async function updateWeather(iso){
+  if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+  const place = wxPlace || WX_DEFAULT;
+  const key = `${iso}|${place.lat}|${place.lon}`;
+  if(key === wxShownKey) return;
+  wxShownKey = key;
+  if(wxDayDiff(iso) > 15){ wxRender(iso, place, 'far'); return; }
+  wxRender(iso, place, 'loading');
+  try{
+    const data = await wxFetch(iso, place);
+    if(wxShownKey === key) wxRender(iso, place, 'ok', data);   // bu arada baska gune gecildiyse eski cevabi yazma
+  }catch(e){
+    if(wxShownKey === key){ wxRender(iso, place, 'error'); wxShownKey = ''; }
+  }
+}
+function setupWeather(){
+  wxPlace = wxLoadPlace();
+  document.getElementById('weatherStrip').addEventListener('click', evt => {
+    const dayBtn = evt.target.closest('[data-wx-day]');
+    if(dayBtn){ jumpToDay(dayBtn.dataset.wxDay); return; }
+    if(evt.target.closest('#wxToggle')){
+      try{ localStorage.setItem('wxMore', wxExpanded() ? '0' : '1'); }catch(e){}
+      wxShownKey = ''; updateWeather(selectedDay); return;
+    }
+    if(evt.target.closest('#wxPlaceBtn')){ wxRequestLocation(); }
+    else if(evt.target.closest('#wxRetry')){ wxShownKey = ''; updateWeather(selectedDay); }
+  });
+  wxRequestLocation();
+}
+
+// ============================================================
 // Genel render + init
 // ============================================================
 function render(){
   updateTodayTag();
+  renderHolidayBanner();
   renderResults();
   renderCalendar();
   if(editingEntryId){
@@ -2146,6 +2567,7 @@ function init(){
 
   setupVoiceButton('mainMicBtn', 'mainInput');
   setupDocPanel();
+  setupWeather();
   setupMonthSwipe();
   document.getElementById('docFilterToggle').addEventListener('click', () => {
     docsOnly = !docsOnly;
